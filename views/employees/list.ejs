@@ -1,0 +1,161 @@
+<% layout('layouts/main') -%>
+  <!-- views/employees/list.ejs -->
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-people"></i>
+      <%= title %>
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+      <a href="/employees/create" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-circle"></i> Thêm nhân viên
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <form action="/employees" method="GET" class="row g-3">
+        <div class="col-md-4">
+          <input type="text" class="form-control" name="search" placeholder="Tìm kiếm..."
+            value="<%= filters.search || '' %>">
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="status">
+            <option value="">Tất cả trạng thái</option>
+            <option value="active" <%=filters.status==='active' ? 'selected' : '' %>>Đang làm</option>
+            <option value="inactive" <%=filters.status==='inactive' ? 'selected' : '' %>>Tạm nghỉ</option>
+            <option value="resigned" <%=filters.status==='resigned' ? 'selected' : '' %>>Đã nghỉ</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="department">
+            <option value="">Tất cả phòng ban</option>
+            <% departments.forEach(dept=> { %>
+              <option value="<%= dept %>" <%=filters.department===dept ? 'selected' : '' %>>
+                <%= dept %>
+              </option>
+              <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-search"></i> Tìm kiếm
+          </button>
+        </div>
+        <div class="col-md-2">
+          <a href="/employees" class="btn btn-secondary w-100">
+            <i class="bi bi-arrow-clockwise"></i> Reset
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Mã NV</th>
+              <th>Họ tên</th>
+              <th>Chức vụ</th>
+              <th>Phòng ban</th>
+              <th>Số điện thoại</th>
+              <th>Lương</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (employees.length===0) { %>
+              <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                  Không tìm thấy nhân viên nào
+                </td>
+              </tr>
+              <% } else { %>
+                <% employees.forEach(emp=> { %>
+                  <tr>
+                    <td><strong>
+                        <%= emp.employee_code %>
+                      </strong></td>
+                    <td>
+                      <a href="/employees/<%= emp.id %>">
+                        <%= emp.user.full_name %>
+                      </a>
+                      <br>
+                      <small class="text-muted">@<%= emp.user.username %></small>
+                    </td>
+                    <td>
+                      <%= emp.position %>
+                    </td>
+                    <td>
+                      <%= emp.department || '-' %>
+                    </td>
+                    <td>
+                      <%= emp.phone || '-' %>
+                    </td>
+                    <td>
+                      <%= Number(emp.salary).toLocaleString('vi-VN') %> đ
+                    </td>
+                    <td>
+                      <% if (emp.status==='active' ) { %>
+                        <span class="badge bg-success">Đang làm</span>
+                        <% } else if (emp.status==='inactive' ) { %>
+                          <span class="badge bg-warning">Tạm nghỉ</span>
+                          <% } else { %>
+                            <span class="badge bg-secondary">Đã nghỉ</span>
+                            <% } %>
+                    </td>
+                    <td>
+                      <div class="btn-group btn-group-sm">
+                        <a href="/employees/<%= emp.id %>" class="btn btn-outline-primary" title="Chi tiết">
+                          <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="/employees/<%= emp.id %>/edit" class="btn btn-outline-warning" title="Sửa">
+                          <i class="bi bi-pencil"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  <% }) %>
+                    <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <% if (pagination.totalPages> 1) { %>
+        <nav>
+          <ul class="pagination justify-content-center">
+            <li class="page-item <%= pagination.page === 1 ? 'disabled' : '' %>">
+              <a class="page-link"
+                href="?page=<%= pagination.page - 1 %>&search=<%= filters.search || '' %>&status=<%= filters.status || '' %>&department=<%= filters.department || '' %>">
+                Trước
+              </a>
+            </li>
+            <% for (let i=1; i <=pagination.totalPages; i++) { %>
+              <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                <a class="page-link"
+                  href="?page=<%= i %>&search=<%= filters.search || '' %>&status=<%= filters.status || '' %>&department=<%= filters.department || '' %>">
+                  <%= i %>
+                </a>
+              </li>
+              <% } %>
+                <li class="page-item <%= pagination.page === pagination.totalPages ? 'disabled' : '' %>">
+                  <a class="page-link"
+                    href="?page=<%= pagination.page + 1 %>&search=<%= filters.search || '' %>&status=<%= filters.status || '' %>&department=<%= filters.department || '' %>">
+                    Sau
+                  </a>
+                </li>
+          </ul>
+        </nav>
+        <p class="text-center text-muted">
+          Trang <%= pagination.page %> / <%= pagination.totalPages %>
+              (Tổng <%= pagination.totalItems %> nhân viên)
+        </p>
+        <% } %>
+    </div>
+  </div>

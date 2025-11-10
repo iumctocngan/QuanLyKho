@@ -1,0 +1,249 @@
+<!-- views/reports/inventory.ejs -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-graph-up"></i>
+            <%= title %>
+        </h1>
+        <div class="btn-toolbar">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="window.print()">
+                <i class="bi bi-printer"></i> In báo cáo
+            </button>
+        </div>
+    </div>
+
+    <!-- Tổng quan -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Tổng NL</h6>
+                            <h2 class="mb-0">
+                                <%= materials.length %>
+                            </h2>
+                        </div>
+                        <i class="bi bi-box fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Giá trị tồn</h6>
+                            <h2 class="mb-0">
+                                <%= (totalInventoryValue / 1000000).toFixed(1) %>M
+                            </h2>
+                        </div>
+                        <i class="bi bi-cash-stack fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Sắp hết</h6>
+                            <h2 class="mb-0">
+                                <%= materials.filter(m=> m.status === 'low_stock').length %>
+                            </h2>
+                        </div>
+                        <i class="bi bi-exclamation-triangle fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Hết hàng</h6>
+                            <h2 class="mb-0">
+                                <%= materials.filter(m=> m.quantity <= 0).length %>
+                            </h2>
+                        </div>
+                        <i class="bi bi-x-circle fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form action="/reports/inventory" method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" name="category_id">
+                        <option value="">Tất cả danh mục</option>
+                        <% categories.forEach(cat=> { %>
+                            <option value="<%= cat.id %>" <%=filters.category_id==cat.id ? 'selected' : '' %>>
+                                <%= cat.name %>
+                            </option>
+                            <% }) %>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="available" <%=filters.status==='available' ? 'selected' : '' %>>
+                            Đủ hàng
+                        </option>
+                        <option value="low_stock" <%=filters.status==='low_stock' ? 'selected' : '' %>>
+                            Sắp hết
+                        </option>
+                        <option value="out_of_stock" <%=filters.status==='out_of_stock' ? 'selected' : '' %>>
+                            Hết hàng
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="sort">
+                        <option value="name" <%=filters.sort==='name' ? 'selected' : '' %>>
+                            Sắp xếp: Tên A-Z
+                        </option>
+                        <option value="quantity" <%=filters.sort==='quantity' ? 'selected' : '' %>>
+                            Sắp xếp: Tồn kho thấp → cao
+                        </option>
+                        <option value="value" <%=filters.sort==='value' ? 'selected' : '' %>>
+                            Sắp xếp: Giá trị cao → thấp
+                        </option>
+                        <option value="expiry" <%=filters.sort==='expiry' ? 'selected' : '' %>>
+                            Sắp xếp: Hạn sử dụng
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Áp dụng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng chi tiết -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="bi bi-table"></i> Chi tiết tồn kho
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="inventoryTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã NL</th>
+                            <th>Tên nguyên liệu</th>
+                            <th>Danh mục</th>
+                            <th>Tồn kho</th>
+                            <th>Đơn giá</th>
+                            <th>Giá trị</th>
+                            <th>Hạn SD</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (materials.length===0) { %>
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    Không có dữ liệu
+                                </td>
+                            </tr>
+                            <% } else { %>
+                                <% materials.forEach(material=> { %>
+                                    <tr>
+                                        <td><strong>
+                                                <%= material.material_code %>
+                                            </strong></td>
+                                        <td>
+                                            <a href="/materials/<%= material.id %>">
+                                                <%= material.name %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <%= material.category ? material.category.name : '-' %>
+                                        </td>
+                                        <td>
+                                            <strong
+                                                class="<%= material.quantity < material.min_stock ? 'text-danger' : '' %>">
+                                                <%= Number(material.quantity).toLocaleString('vi-VN') %>
+                                                    <%= material.unit %>
+                                            </strong>
+                                            <br>
+                                            <small class="text-muted">Min: <%= material.min_stock %>
+                                                    <%= material.unit %></small>
+                                        </td>
+                                        <td>
+                                            <%= Number(material.price).toLocaleString('vi-VN') %> đ
+                                        </td>
+                                        <td>
+                                            <strong>
+                                                <%= (material.quantity * material.price).toLocaleString('vi-VN') %> đ
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <% if (material.expiry_date) { const daysLeft=Math.ceil((new
+                                                Date(material.expiry_date) - new Date()) / (1000*60*60*24)); %>
+                                                <span
+                                                    class="<%= daysLeft <= 30 && daysLeft > 0 ? 'text-warning' : (daysLeft <= 0 ? 'text-danger' : '') %>">
+                                                    <%= new Date(material.expiry_date).toLocaleDateString('vi-VN') %>
+                                                </span>
+                                                <% } else { %>
+                                                    -
+                                                    <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (material.status==='available' ) { %>
+                                                <span class="badge bg-success">Đủ hàng</span>
+                                                <% } else if (material.status==='low_stock' ) { %>
+                                                    <span class="badge bg-warning">Sắp hết</span>
+                                                    <% } else if (material.status==='out_of_stock' ) { %>
+                                                        <span class="badge bg-danger">Hết hàng</span>
+                                                        <% } else { %>
+                                                            <span class="badge bg-dark">Hết hạn</span>
+                                                            <% } %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="5" class="text-end">TỔNG GIÁ TRỊ TỒN KHO:</th>
+                            <th colspan="3">
+                                <h5 class="text-success mb-0">
+                                    <%= totalInventoryValue.toLocaleString('vi-VN') %> đ
+                                </h5>
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @media print {
+
+            .btn-toolbar,
+            .card-header,
+            .border-bottom {
+                display: none !important;
+            }
+
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>

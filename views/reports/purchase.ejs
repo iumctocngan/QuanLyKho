@@ -1,0 +1,328 @@
+<!-- views/reports/purchase.ejs -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-clipboard-data"></i>
+            <%= title %>
+        </h1>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="window.print()">
+            <i class="bi bi-printer"></i> In báo cáo
+        </button>
+    </div>
+
+    <!-- Filter khoảng thời gian -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form action="/reports/purchase" method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" class="form-control" name="from_date" value="<%= filters.from_date %>">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" class="form-control" name="to_date" value="<%= filters.to_date %>">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Nhà cung cấp</label>
+                    <select class="form-select" name="supplier_id">
+                        <option value="">Tất cả</option>
+                        <% suppliers.forEach(sup=> { %>
+                            <option value="<%= sup.id %>" <%=filters.supplier_id==sup.id ? 'selected' : '' %>>
+                                <%= sup.name %>
+                            </option>
+                            <% }) %>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter"></i> Lọc
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-arrow-down-circle"></i> Phiếu Nhập
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 border-end">
+                            <h6 class="text-muted">Số phiếu</h6>
+                            <h2 class="text-success mb-0">
+                                <%= importStats.count %>
+                            </h2>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted">Tổng giá trị</h6>
+                            <h2 class="text-success mb-0">
+                                <%= (importStats.totalValue / 1000000).toFixed(1) %>M đ
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-arrow-up-circle"></i> Phiếu Xuất
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 border-end">
+                            <h6 class="text-muted">Số phiếu</h6>
+                            <h2 class="text-primary mb-0">
+                                <%= exportStats.count %>
+                            </h2>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted">Tổng giá trị</h6>
+                            <h2 class="text-primary mb-0">
+                                <%= (exportStats.totalValue / 1000000).toFixed(1) %>M đ
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <!-- Top nguyên liệu nhập nhiều -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-trophy"></i> Top nguyên liệu nhập nhiều nhất
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (topImportedMaterials.length===0) { %>
+                        <p class="text-center text-muted">Chưa có dữ liệu</p>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="5%">#</th>
+                                            <th>Nguyên liệu</th>
+                                            <th>SL</th>
+                                            <th>Giá trị</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% topImportedMaterials.forEach((item, index)=> { %>
+                                            <tr>
+                                                <td>
+                                                    <% if (index===0) { %>
+                                                        <i class="bi bi-trophy-fill text-warning"></i>
+                                                        <% } else if (index===1) { %>
+                                                            <i class="bi bi-trophy text-secondary"></i>
+                                                            <% } else if (index===2) { %>
+                                                                <i class="bi bi-trophy text-danger"></i>
+                                                                <% } else { %>
+                                                                    <%= index + 1 %>
+                                                                        <% } %>
+                                                </td>
+                                                <td>
+                                                    <strong>
+                                                        <%= item.material.name %>
+                                                    </strong>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <%= item.material.unit %>
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <strong>
+                                                        <%= Number(item.get('total_quantity')).toLocaleString('vi-VN')
+                                                            %>
+                                                    </strong>
+                                                </td>
+                                                <td>
+                                                    <strong class="text-success">
+                                                        <%= Number(item.get('total_value')).toLocaleString('vi-VN') %> đ
+                                                    </strong>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top nguyên liệu xuất nhiều -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-fire"></i> Top nguyên liệu xuất nhiều nhất
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (topExportedMaterials.length===0) { %>
+                        <p class="text-center text-muted">Chưa có dữ liệu</p>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="5%">#</th>
+                                            <th>Nguyên liệu</th>
+                                            <th>SL</th>
+                                            <th>Giá trị</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% topExportedMaterials.forEach((item, index)=> { %>
+                                            <tr>
+                                                <td>
+                                                    <% if (index===0) { %>
+                                                        <i class="bi bi-trophy-fill text-warning"></i>
+                                                        <% } else if (index===1) { %>
+                                                            <i class="bi bi-trophy text-secondary"></i>
+                                                            <% } else if (index===2) { %>
+                                                                <i class="bi bi-trophy text-danger"></i>
+                                                                <% } else { %>
+                                                                    <%= index + 1 %>
+                                                                        <% } %>
+                                                </td>
+                                                <td>
+                                                    <strong>
+                                                        <%= item.material.name %>
+                                                    </strong>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <%= item.material.unit %>
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <strong>
+                                                        <%= Number(item.get('total_quantity')).toLocaleString('vi-VN')
+                                                            %>
+                                                    </strong>
+                                                </td>
+                                                <td>
+                                                    <strong class="text-primary">
+                                                        <%= Number(item.get('total_value')).toLocaleString('vi-VN') %> đ
+                                                    </strong>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê theo nhà cung cấp -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="bi bi-building"></i> Thống kê theo nhà cung cấp
+            </h5>
+        </div>
+        <div class="card-body">
+            <% if (importsBySupplier.length===0) { %>
+                <p class="text-center text-muted">Chưa có dữ liệu</p>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Nhà cung cấp</th>
+                                    <th>Số phiếu nhập</th>
+                                    <th>Tổng giá trị</th>
+                                    <th>TB/phiếu</th>
+                                    <th>% Tổng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% importsBySupplier.forEach(item=> { %>
+                                    <tr>
+                                        <td>
+                                            <a href="/suppliers/<%= item.supplier.id %>">
+                                                <strong>
+                                                    <%= item.supplier.name %>
+                                                </strong>
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">
+                                                <%= item.supplier.supplier_code %>
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">
+                                                <%= item.get('order_count') %> phiếu
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <strong class="text-success">
+                                                <%= Number(item.get('total_value')).toLocaleString('vi-VN') %> đ
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <%= (Number(item.get('total_value')) /
+                                                Number(item.get('order_count'))).toLocaleString('vi-VN') %> đ
+                                        </td>
+                                        <td>
+                                            <% const percentage=(Number(item.get('total_value')) /
+                                                importStats.totalValue * 100).toFixed(1); %>
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar bg-success"
+                                                        style="width: <%= percentage %>%">
+                                                        <%= percentage %>%
+                                                    </div>
+                                                </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th>TỔNG CỘNG:</th>
+                                    <th>
+                                        <%= importsBySupplier.reduce((sum, item)=> sum +
+                                            parseInt(item.get('order_count')),
+                                            0) %> phiếu
+                                    </th>
+                                    <th colspan="3">
+                                        <h5 class="text-success mb-0">
+                                            <%= importStats.totalValue.toLocaleString('vi-VN') %> đ
+                                        </h5>
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <% } %>
+        </div>
+    </div>
+
+    <style>
+        @media print {
+
+            .btn,
+            .card-header,
+            .border-bottom {
+                display: none !important;
+            }
+        }
+    </style>

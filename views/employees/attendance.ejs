@@ -1,0 +1,112 @@
+<% layout('layouts/main') -%>
+    <!-- views/employees/attendance.ejs -->
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-calendar-check"></i>
+            <%= title %>
+        </h1>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form action="/employees/attendance/list" method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Tháng</label>
+                    <select class="form-select" name="month">
+                        <% for (let i=1; i <=12; i++) { %>
+                            <option value="<%= i %>" <%=filters.month==i ? 'selected' : '' %>>
+                                Tháng <%= i %>
+                            </option>
+                            <% } %>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Năm</label>
+                    <select class="form-select" name="year">
+                        <% for (let y=new Date().getFullYear(); y>= 2020; y--) { %>
+                            <option value="<%= y %>" <%=filters.year==y ? 'selected' : '' %>><%= y %>
+                            </option>
+                            <% } %>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nhân viên</label>
+                    <select class="form-select" name="employee_id">
+                        <option value="">Tất cả nhân viên</option>
+                        <% employees.forEach(emp=> { %>
+                            <option value="<%= emp.id %>" <%=filters.employee_id==emp.id ? 'selected' : '' %>>
+                                <%= emp.employee_code %> - <%= emp.user.full_name %>
+                            </option>
+                            <% }) %>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Lọc
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Nhân viên</th>
+                            <th>Giờ vào</th>
+                            <th>Giờ ra</th>
+                            <th>Trạng thái</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (attendances.length===0) { %>
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Không có dữ liệu chấm công
+                                </td>
+                            </tr>
+                            <% } else { %>
+                                <% attendances.forEach(att=> { %>
+                                    <tr>
+                                        <td>
+                                            <%= new Date(att.date).toLocaleDateString('vi-VN') %>
+                                        </td>
+                                        <td>
+                                            <%= att.employee.employee_code %> - <%= att.employee.user.full_name %>
+                                        </td>
+                                        <td>
+                                            <%= att.check_in || '-' %>
+                                        </td>
+                                        <td>
+                                            <%= att.check_out || '-' %>
+                                        </td>
+                                        <td>
+                                            <% if (att.status==='present' ) { %>
+                                                <span class="badge bg-success">Có mặt</span>
+                                                <% } else if (att.status==='absent' ) { %>
+                                                    <span class="badge bg-danger">Vắng</span>
+                                                    <% } else if (att.status==='late' ) { %>
+                                                        <span class="badge bg-warning">Trễ</span>
+                                                        <% } else { %>
+                                                            <span class="badge bg-info">Nghỉ phép</span>
+                                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <%= att.notes || '-' %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,155 @@
+<!-- views/suppliers/list.ejs -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-building"></i>
+            <%= title %>
+        </h1>
+        <a href="/suppliers/create" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i> Thêm nhà cung cấp
+        </a>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form action="/suppliers" method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Tìm kiếm tên, mã NCC, SĐT..."
+                        value="<%= filters.search || '' %>">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="priority">
+                        <option value="">Mức độ ưu tiên</option>
+                        <option value="high" <%=filters.priority==='high' ? 'selected' : '' %>>Cao</option>
+                        <option value="medium" <%=filters.priority==='medium' ? 'selected' : '' %>>Trung bình</option>
+                        <option value="low" <%=filters.priority==='low' ? 'selected' : '' %>>Thấp</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="region">
+                        <option value="">Tất cả khu vực</option>
+                        <% regions.forEach(r=> { %>
+                            <option value="<%= r %>" <%=filters.region===r ? 'selected' : '' %>><%= r %>
+                            </option>
+                            <% }) %>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="active" <%=filters.status==='active' ? 'selected' : '' %>>Hoạt động</option>
+                        <option value="inactive" <%=filters.status==='inactive' ? 'selected' : '' %>>Ngừng</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Tìm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã NCC</th>
+                            <th>Tên nhà cung cấp</th>
+                            <th>Người liên hệ</th>
+                            <th>Số điện thoại</th>
+                            <th>Khu vực</th>
+                            <th>Ưu tiên</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (suppliers.length===0) { %>
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    Không tìm thấy nhà cung cấp nào
+                                </td>
+                            </tr>
+                            <% } else { %>
+                                <% suppliers.forEach(sup=> { %>
+                                    <tr>
+                                        <td><strong>
+                                                <%= sup.supplier_code %>
+                                            </strong></td>
+                                        <td>
+                                            <a href="/suppliers/<%= sup.id %>">
+                                                <%= sup.name %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <%= sup.contact_person || '-' %>
+                                        </td>
+                                        <td>
+                                            <%= sup.phone || '-' %>
+                                        </td>
+                                        <td>
+                                            <%= sup.region || '-' %>
+                                        </td>
+                                        <td>
+                                            <% if (sup.priority==='high' ) { %>
+                                                <span class="badge bg-danger">Cao</span>
+                                                <% } else if (sup.priority==='medium' ) { %>
+                                                    <span class="badge bg-warning">TB</span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-secondary">Thấp</span>
+                                                        <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (sup.status==='active' ) { %>
+                                                <span class="badge bg-success">Hoạt động</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">Ngừng</span>
+                                                    <% } %>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="/suppliers/<%= sup.id %>" class="btn btn-outline-primary"
+                                                    title="Chi tiết">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a href="/suppliers/<%= sup.id %>/edit" class="btn btn-outline-warning"
+                                                    title="Sửa">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <% if (pagination.totalPages> 1) { %>
+                <nav>
+                    <ul class="pagination justify-content-center mt-3">
+                        <li class="page-item <%= pagination.page === 1 ? 'disabled' : '' %>">
+                            <a class="page-link" href="?page=<%= pagination.page - 1 %>">Trước</a>
+                        </li>
+                        <% for (let i=1; i <=pagination.totalPages; i++) { %>
+                            <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                                <a class="page-link" href="?page=<%= i %>">
+                                    <%= i %>
+                                </a>
+                            </li>
+                            <% } %>
+                                <li
+                                    class="page-item <%= pagination.page === pagination.totalPages ? 'disabled' : '' %>">
+                                    <a class="page-link" href="?page=<%= pagination.page + 1 %>">Sau</a>
+                                </li>
+                    </ul>
+                </nav>
+                <% } %>
+        </div>
+    </div>

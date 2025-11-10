@@ -1,0 +1,213 @@
+<!-- views/exports/list.ejs -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-arrow-up-square"></i>
+            <%= title %>
+        </h1>
+        <a href="/exports/create" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i> Tạo phiếu xuất
+        </a>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Tổng giá trị xuất</h6>
+                            <h3 class="mb-0">
+                                <%= (stats.totalValue / 1000000).toFixed(1) %>M đ
+                            </h3>
+                        </div>
+                        <i class="bi bi-cash-stack fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Phiếu chờ duyệt</h6>
+                            <h3 class="mb-0">
+                                <%= stats.pendingCount %> phiếu
+                            </h3>
+                        </div>
+                        <i class="bi bi-hourglass-split fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form action="/exports" method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="search" placeholder="Tìm mã phiếu..."
+                        value="<%= filters.search || '' %>">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="pending" <%=filters.status==='pending' ? 'selected' : '' %>>
+                            Chờ duyệt
+                        </option>
+                        <option value="completed" <%=filters.status==='completed' ? 'selected' : '' %>>
+                            Hoàn thành
+                        </option>
+                        <option value="cancelled" <%=filters.status==='cancelled' ? 'selected' : '' %>>
+                            Đã hủy
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="purpose" placeholder="Mục đích xuất..."
+                        value="<%= filters.purpose || '' %>">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" class="form-control" name="from_date" value="<%= filters.from_date || '' %>">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Lọc
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã phiếu</th>
+                            <th>Ngày xuất</th>
+                            <th>Mục đích</th>
+                            <th>Người lập</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (exports.length===0) { %>
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-1"></i>
+                                    <p class="mt-2">Chưa có phiếu xuất nào</p>
+                                </td>
+                            </tr>
+                            <% } else { %>
+                                <% exports.forEach(order=> { %>
+                                    <tr>
+                                        <td>
+                                            <a href="/exports/<%= order.id %>" class="fw-bold">
+                                                <%= order.order_code %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <%= new Date(order.export_date).toLocaleDateString('vi-VN', { day: '2-digit'
+                                                , month: '2-digit' , year: 'numeric' }) %>
+                                        </td>
+                                        <td>
+                                            <%= order.purpose || '-' %>
+                                                <% if (order.receiver) { %>
+                                                    <br><small class="text-muted">
+                                                        <i class="bi bi-person"></i>
+                                                        <%= order.receiver %>
+                                                    </small>
+                                                    <% } %>
+                                        </td>
+                                        <td>
+                                            <%= order.employee.user.full_name %>
+                                        </td>
+                                        <td>
+                                            <strong>
+                                                <%= Number(order.total_amount).toLocaleString('vi-VN') %> đ
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <% if (order.status==='completed' ) { %>
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle"></i> Hoàn thành
+                                                </span>
+                                                <% } else if (order.status==='pending' ) { %>
+                                                    <span class="badge bg-warning">
+                                                        <i class="bi bi-hourglass-split"></i> Chờ duyệt
+                                                    </span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-danger">
+                                                            <i class="bi bi-x-circle"></i> Đã hủy
+                                                        </span>
+                                                        <% } %>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="/exports/<%= order.id %>" class="btn btn-outline-primary"
+                                                    title="Chi tiết">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <% if (order.status==='pending' ) { %>
+                                                    <a href="/exports/<%= order.id %>/edit"
+                                                        class="btn btn-outline-warning" title="Sửa">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <button type="button" class="btn btn-outline-success"
+                                                        onclick="approveExport(<%= order.id %>)" title="Duyệt phiếu">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                    <% } %>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <% if (pagination.totalPages> 1) { %>
+                <nav>
+                    <ul class="pagination justify-content-center mt-3">
+                        <li class="page-item <%= pagination.page === 1 ? 'disabled' : '' %>">
+                            <a class="page-link" href="?page=<%= pagination.page - 1 %>">Trước</a>
+                        </li>
+                        <% for (let i=1; i <=pagination.totalPages; i++) { %>
+                            <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                                <a class="page-link" href="?page=<%= i %>">
+                                    <%= i %>
+                                </a>
+                            </li>
+                            <% } %>
+                                <li
+                                    class="page-item <%= pagination.page === pagination.totalPages ? 'disabled' : '' %>">
+                                    <a class="page-link" href="?page=<%= pagination.page + 1 %>">Sau</a>
+                                </li>
+                    </ul>
+                </nav>
+                <% } %>
+        </div>
+    </div>
+
+    <script>
+        function approveExport(id) {
+            if (confirm('Xác nhận duyệt phiếu xuất?\n\n⚠️ Sau khi duyệt:\n- Số lượng tồn kho sẽ bị trừ\n- Không thể chỉnh sửa')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/exports/${id}/approve`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>

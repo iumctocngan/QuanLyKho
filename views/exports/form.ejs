@@ -1,0 +1,432 @@
+<!-- views/exports/form.ejs - Phiên bản đơn giản với template HTML -->
+<% layout('layouts/main') -%>
+
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-file-earmark-arrow-up"></i>
+            <%= title %>
+        </h1>
+        <a href="<%= exportOrder ? `/exports/${exportOrder.id}` : '/exports' %>" class="btn btn-sm btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <form action="<%= exportOrder ? `/exports/${exportOrder.id}?_method=PUT` : '/exports' %>" method="POST"
+        id="exportForm">
+
+        <div class="row">
+            <!-- Thông tin chung -->
+            <div class="col-md-8">
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-info-circle"></i> Thông tin phiếu xuất
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Ngày xuất</label>
+                                <input type="datetime-local" class="form-control" name="export_date" value="<%= exportOrder && exportOrder.export_date ? 
+                             new Date(exportOrder.export_date).toISOString().slice(0,16) : 
+                             new Date().toISOString().slice(0,16) %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Mục đích xuất</label>
+                                <input type="text" class="form-control" name="purpose"
+                                    value="<%= exportOrder ? (exportOrder.purpose || '') : '' %>"
+                                    placeholder="VD: Sản xuất, Bán hàng..." list="purposeList">
+                                <datalist id="purposeList">
+                                    <option value="Sản xuất sữa hạt">
+                                    <option value="Bán hàng">
+                                    <option value="Xuất trả NCC">
+                                    <option value="Hủy hàng hết hạn">
+                                </datalist>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Người nhận</label>
+                                <input type="text" class="form-control" name="receiver"
+                                    value="<%= exportOrder ? (exportOrder.receiver || '') : '' %>"
+                                    placeholder="Tên người nhận">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea class="form-control" name="notes" rows="2"
+                                placeholder="Ghi chú về phiếu xuất..."><%= exportOrder ? (exportOrder.notes || '') : '' %></textarea>
+                        </div>
+
+                        <div class="alert alert-warning mb-0">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Lưu ý:</strong> Chỉ xuất được nguyên liệu còn tồn kho. Hệ thống sẽ kiểm tra tự động.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chi tiết nguyên liệu -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-list-ul"></i> Chi tiết nguyên liệu xuất
+                        </h5>
+                        <button type="button" class="btn btn-sm btn-light" id="btnAddRow">
+                            <i class="bi bi-plus-circle"></i> Thêm dòng
+                        </button>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Template ẩn -->
+                        <template id="rowTemplate">
+                            <div class="row mb-3 material-row border-bottom pb-3">
+                                <div class="col-md-5">
+                                    <label class="form-label">Nguyên liệu <span class="text-danger">*</span></label>
+                                    <select class="form-select material-select" required>
+                                        <option value="">-- Chọn nguyên liệu --</option>
+                                        <% materials.forEach(m=> { %>
+                                            <option value="<%= m.id %>" data-unit="<%= m.unit %>"
+                                                data-price="<%= m.price %>" data-stock="<%= m.quantity %>"
+                                                data-name="<%= m.name %>">
+                                                <%= m.material_code %> - <%= m.name %>
+                                                        <% if (m.category) { %> (<%= m.category.name %>)<% } %>
+                                            </option>
+                                            <% }) %>
+                                    </select>
+                                    <small class="text-muted material-info"></small>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Tồn kho</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control stock-display" readonly
+                                            style="background-color: #e9ecef;">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Số lượng <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control quantity-input" min="0.01" step="0.01"
+                                        placeholder="0" required>
+                                    <small class="text-danger stock-error" style="display:none;"></small>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Đơn giá (VNĐ) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control price-input" min="0" step="1000"
+                                        placeholder="0" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Thành tiền</label>
+                                    <input type="text" class="form-control subtotal-display" readonly
+                                        style="background-color: #e9ecef;">
+                                    <button type="button" class="btn btn-sm btn-outline-danger mt-2 w-100 btn-remove">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Container chứa các dòng -->
+                        <div id="materialsContainer">
+                            <!-- Dòng sẽ được thêm vào đây -->
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tổng tiền & Actions -->
+            <div class="col-md-4">
+                <div class="card mb-3 border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-calculator"></i> Tổng cộng
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="text-muted">Số mặt hàng:</label>
+                            <h4 id="totalItems">0</h4>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted">Tổng số lượng:</label>
+                            <h4 id="totalQty">0</h4>
+                        </div>
+                        <hr>
+                        <div>
+                            <label class="text-muted">TỔNG GIÁ TRỊ:</label>
+                            <h2 class="text-info mb-0" id="totalAmount">0 đ</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i>
+                                <%= exportOrder ? 'Cập nhật phiếu' : 'Tạo phiếu xuất' %>
+                            </button>
+                            <a href="<%= exportOrder ? `/exports/${exportOrder.id}` : '/exports' %>"
+                                class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Hủy bỏ
+                            </a>
+                        </div>
+
+                        <hr>
+
+                        <div class="alert alert-danger mb-0">
+                            <small>
+                                <strong>⚠️ Cảnh báo:</strong> Sau khi duyệt, tồn kho sẽ bị trừ!
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden input chứa JSON data -->
+        <input type="hidden" name="materials" id="materialsData">
+    </form>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const container = document.getElementById('materialsContainer');
+            const template = document.getElementById('rowTemplate');
+            const btnAdd = document.getElementById('btnAddRow');
+
+            // Format tiền VN
+            function formatMoney(num) {
+                return new Intl.NumberFormat('vi-VN').format(num) + ' đ';
+            }
+
+            // Validate tồn kho
+            function validateStock(row) {
+                const select = row.querySelector('.material-select');
+                const qtyInput = row.querySelector('.quantity-input');
+                const stockError = row.querySelector('.stock-error');
+
+                const option = select.options[select.selectedIndex];
+                if (!option.value) return true;
+
+                const stock = parseFloat(option.dataset.stock) || 0;
+                const requested = parseFloat(qtyInput.value) || 0;
+
+                if (requested > stock) {
+                    stockError.textContent = `⚠️ Vượt quá! Chỉ còn ${stock}`;
+                    stockError.style.display = 'block';
+                    qtyInput.classList.add('is-invalid');
+                    return false;
+                } else {
+                    stockError.style.display = 'none';
+                    qtyInput.classList.remove('is-invalid');
+                    return true;
+                }
+            }
+
+            // Tính tổng
+            function updateTotals() {
+                const rows = container.querySelectorAll('.material-row');
+                let totalItems = 0;
+                let totalQty = 0;
+                let totalAmount = 0;
+
+                rows.forEach(row => {
+                    const select = row.querySelector('.material-select');
+                    const qty = parseFloat(row.querySelector('.quantity-input').value) || 0;
+                    const price = parseFloat(row.querySelector('.price-input').value) || 0;
+
+                    if (select.value && qty > 0) {
+                        // Validate stock
+                        if (validateStock(row)) {
+                            totalItems++;
+                            totalQty += qty;
+                            totalAmount += (qty * price);
+                        }
+
+                        // Update subtotal
+                        row.querySelector('.subtotal-display').value = formatMoney(qty * price);
+                    } else {
+                        row.querySelector('.subtotal-display').value = '0 đ';
+                    }
+                });
+
+                document.getElementById('totalItems').textContent = totalItems + ' mặt hàng';
+                document.getElementById('totalQty').textContent = totalQty.toFixed(2);
+                document.getElementById('totalAmount').textContent = formatMoney(totalAmount);
+            }
+
+            // Thêm dòng mới
+            function addRow(materialId = '', qty = '', price = '') {
+                // Clone template
+                const clone = template.content.cloneNode(true);
+                const row = clone.querySelector('.material-row');
+
+                // Set giá trị nếu có
+                if (materialId) {
+                    row.querySelector('.material-select').value = materialId;
+                }
+                if (qty) {
+                    row.querySelector('.quantity-input').value = qty;
+                }
+                if (price) {
+                    row.querySelector('.price-input').value = price;
+                }
+
+                // Event: Chọn nguyên liệu
+                const select = row.querySelector('.material-select');
+                select.addEventListener('change', function () {
+                    const option = this.options[this.selectedIndex];
+                    if (option.value) {
+                        const unit = option.dataset.unit;
+                        const defaultPrice = option.dataset.price;
+                        const stock = option.dataset.stock;
+
+                        // Hiển thị tồn kho
+                        row.querySelector('.stock-display').value = stock + ' ' + unit;
+
+                        // Hiển thị thông tin
+                        const info = row.querySelector('.material-info');
+                        info.innerHTML = `📦 Đơn vị: ${unit} | Giá: ${formatMoney(defaultPrice)}`;
+
+                        // Auto-fill giá nếu chưa có
+                        const priceInput = row.querySelector('.price-input');
+                        if (!priceInput.value || priceInput.value == 0) {
+                            priceInput.value = defaultPrice;
+                        }
+
+                        // Set max cho quantity
+                        const qtyInput = row.querySelector('.quantity-input');
+                        qtyInput.max = stock;
+
+                        updateTotals();
+                    }
+                });
+
+                // Event: Thay đổi số lượng hoặc giá
+                row.querySelector('.quantity-input').addEventListener('input', function () {
+                    validateStock(row);
+                    updateTotals();
+                });
+                row.querySelector('.price-input').addEventListener('input', updateTotals);
+
+                // Event: Xóa dòng
+                row.querySelector('.btn-remove').addEventListener('click', function () {
+                    if (container.querySelectorAll('.material-row').length <= 1) {
+                        alert('⚠️ Phải có ít nhất 1 dòng nguyên liệu!');
+                        return;
+                    }
+                    row.remove();
+                    updateTotals();
+                });
+
+                // Thêm vào container
+                container.appendChild(row);
+
+                // Trigger change nếu có materialId
+                if (materialId) {
+                    select.dispatchEvent(new Event('change'));
+                }
+
+                updateTotals();
+            }
+
+            // Khởi tạo
+            document.addEventListener('DOMContentLoaded', function () {
+
+    // Load dữ liệu có sẵn hoặc thêm dòng trống
+    <% if (exportOrder && exportOrder.details && exportOrder.details.length > 0) { %>
+      <% exportOrder.details.forEach(d => { %>
+                addRow('<%= d.material_id %>', '<%= d.quantity %>', '<%= d.price %>');
+      <% }); %>
+    <% } else { %>
+                    addRow(); // Thêm dòng đầu tiên
+    <% } %>
+
+                    // Button thêm dòng
+                    btnAdd.addEventListener('click', function () {
+                        addRow();
+                        // Scroll xuống dòng mới
+                        container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+
+                // Submit form
+                document.getElementById('exportForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    // Thu thập dữ liệu
+                    const materialsData = [];
+                    let hasError = false;
+
+                    container.querySelectorAll('.material-row').forEach(row => {
+                        const materialId = row.querySelector('.material-select').value;
+                        const qty = parseFloat(row.querySelector('.quantity-input').value) || 0;
+                        const price = parseFloat(row.querySelector('.price-input').value) || 0;
+
+                        if (materialId && qty > 0 && price >= 0) {
+                            // Kiểm tra tồn kho
+                            if (!validateStock(row)) {
+                                hasError = true;
+                                return;
+                            }
+
+                            materialsData.push({
+                                material_id: materialId,
+                                quantity: qty,
+                                price: price
+                            });
+                        }
+                    });
+
+                    // Validate
+                    if (materialsData.length === 0) {
+                        alert('⚠️ Vui lòng thêm ít nhất 1 nguyên liệu!');
+                        return;
+                    }
+
+                    if (hasError) {
+                        alert('❌ Có nguyên liệu vượt quá tồn kho! Vui lòng kiểm tra lại.');
+                        return;
+                    }
+
+                    // Confirm
+                    if (!confirm(`Xác nhận tạo phiếu xuất?\n\n- Số mặt hàng: ${materialsData.length}\n- Tổng giá trị: ${document.getElementById('totalAmount').textContent}\n\n⚠️ Cần được duyệt mới trừ tồn kho`)) {
+                        return;
+                    }
+
+                    // Lưu vào hidden input
+                    document.getElementById('materialsData').value = JSON.stringify(materialsData);
+
+                    // Submit
+                    this.submit();
+                });
+
+                // Shortcut: Ctrl+Enter để thêm dòng
+                document.addEventListener('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        btnAdd.click();
+                    }
+                });
+            });
+
+        })();
+    </script>
+
+    <style>
+        .material-row {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .material-row:hover {
+            background-color: #e9ecef;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        }
+    </style>

@@ -1,0 +1,363 @@
+<!-- views/suppliers/form.ejs - HOÀN CHỈNH -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-building-<%= supplier ? 'gear' : 'add' %>"></i>
+            <%= title %>
+        </h1>
+        <a href="<%= supplier ? `/suppliers/${supplier.id}` : '/suppliers' %>" class="btn btn-sm btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <form action="<%= supplier ? `/suppliers/${supplier.id}?_method=PUT` : '/suppliers' %>"
+                        method="POST" class="needs-validation" novalidate>
+
+                        <!-- THÔNG TIN CƠ BẢN -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-info-circle"></i> Thông tin cơ bản
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label">
+                                            Tên nhà cung cấp <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-lg" name="name"
+                                            value="<%= supplier ? supplier.name : '' %>" required
+                                            placeholder="VD: Công ty TNHH Hạt Việt">
+                                        <div class="invalid-feedback">
+                                            Vui lòng nhập tên nhà cung cấp
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">
+                                            Mức độ ưu tiên <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-select form-select-lg" name="priority" required>
+                                            <option value="high" <%=supplier && supplier.priority==='high' ? 'selected'
+                                                : '' %>>
+                                                🔴 Cao - Nhà cung cấp chính
+                                            </option>
+                                            <option value="medium" <%=!supplier || supplier.priority==='medium'
+                                                ? 'selected' : '' %>>
+                                                🟡 Trung bình - Thường xuyên
+                                            </option>
+                                            <option value="low" <%=supplier && supplier.priority==='low' ? 'selected'
+                                                : '' %>>
+                                                ⚪ Thấp - Thỉnh thoảng
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Khu vực</label>
+                                        <input type="text" class="form-control" name="region"
+                                            value="<%= supplier ? (supplier.region || '') : '' %>"
+                                            placeholder="VD: Hà Nội, TP.HCM, Miền Bắc..." list="regionList">
+                                        <datalist id="regionList">
+                                            <option value="Hà Nội">
+                                            <option value="TP. Hồ Chí Minh">
+                                            <option value="Đà Nẵng">
+                                            <option value="Miền Bắc">
+                                            <option value="Miền Trung">
+                                            <option value="Miền Nam">
+                                        </datalist>
+                                        <small class="text-muted">
+                                            <i class="bi bi-lightbulb"></i> Giúp phân loại và tìm kiếm NCC theo địa lý
+                                        </small>
+                                    </div>
+                                    <% if (supplier) { %>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Trạng thái</label>
+                                            <select class="form-select" name="status">
+                                                <option value="active" <%=supplier.status==='active' ? 'selected' : ''
+                                                    %>>
+                                                    ✅ Đang hoạt động
+                                                </option>
+                                                <option value="inactive" <%=supplier.status==='inactive' ? 'selected'
+                                                    : '' %>>
+                                                    ⏸️ Ngừng hợp tác
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <% } %>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Địa chỉ</label>
+                                    <textarea class="form-control" name="address" rows="2"
+                                        placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"><%= supplier ? (supplier.address || '') : '' %></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- THÔNG TIN LIÊN HỆ -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-telephone"></i> Thông tin liên hệ
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">
+                                            Người liên hệ
+                                        </label>
+                                        <input type="text" class="form-control" name="contact_person"
+                                            value="<%= supplier ? (supplier.contact_person || '') : '' %>"
+                                            placeholder="VD: Nguyễn Văn A">
+                                        <small class="text-muted">Tên người phụ trách bán hàng</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">
+                                            Số điện thoại <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="tel" class="form-control" name="phone"
+                                            value="<%= supplier ? supplier.phone : '' %>" placeholder="0901234567"
+                                            pattern="[0-9]{10,11}" required>
+                                        <div class="invalid-feedback">
+                                            Số điện thoại phải có 10-11 chữ số
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" name="email"
+                                        value="<%= supplier ? (supplier.email || '') : '' %>"
+                                        placeholder="email@example.com">
+                                    <div class="invalid-feedback">
+                                        Email không hợp lệ
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info mb-0">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>Lưu ý:</strong> Thông tin liên hệ sẽ được sử dụng để liên lạc đặt hàng và
+                                    giải
+                                    quyết vấn đề.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- THÔNG TIN THANH TOÁN -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-warning">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-bank"></i> Thông tin thanh toán
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Mã số thuế</label>
+                                        <input type="text" class="form-control" name="tax_code"
+                                            value="<%= supplier ? (supplier.tax_code || '') : '' %>"
+                                            placeholder="VD: 0123456789" pattern="[0-9]{10,13}">
+                                        <small class="text-muted">10-13 chữ số</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Số tài khoản ngân hàng</label>
+                                        <input type="text" class="form-control" name="bank_account"
+                                            value="<%= supplier ? (supplier.bank_account || '') : '' %>"
+                                            placeholder="VD: 1234567890">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tên ngân hàng</label>
+                                    <input type="text" class="form-control" name="bank_name"
+                                        value="<%= supplier ? (supplier.bank_name || '') : '' %>"
+                                        placeholder="VD: Vietcombank, Techcombank, BIDV..." list="bankList">
+                                    <datalist id="bankList">
+                                        <option value="Vietcombank - Ngân hàng Ngoại thương Việt Nam">
+                                        <option value="Techcombank - Ngân hàng Kỹ thương Việt Nam">
+                                        <option value="BIDV - Ngân hàng Đầu tư và Phát triển VN">
+                                        <option value="VietinBank - Ngân hàng Công thương VN">
+                                        <option value="Agribank - Ngân hàng Nông nghiệp VN">
+                                        <option value="MB Bank - Ngân hàng Quân đội">
+                                        <option value="ACB - Ngân hàng Á Châu">
+                                        <option value="VPBank - Ngân hàng Việt Nam Thịnh Vượng">
+                                        <option value="Sacombank - Ngân hàng Sài Gòn Thương Tín">
+                                    </datalist>
+                                </div>
+
+                                <div class="alert alert-warning mb-0">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    <strong>Quan trọng:</strong> Kiểm tra kỹ thông tin tài khoản trước khi thanh toán.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GHI CHÚ -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-secondary text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-sticky"></i> Ghi chú & Điều khoản
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Ghi chú nội bộ</label>
+                                    <textarea class="form-control" name="notes" rows="4"
+                                        placeholder="Ghi chú về điều khoản hợp tác, thời gian giao hàng, chính sách chiết khấu..."><%= supplier ? (supplier.notes || '') : '' %></textarea>
+                                    <small class="text-muted">
+                                        <i class="bi bi-info-circle"></i>
+                                        Ghi chú này chỉ hiển thị nội bộ, không gửi cho nhà cung cấp
+                                    </small>
+                                </div>
+
+                                <!-- Checklist mẫu -->
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="mb-2">
+                                            <i class="bi bi-lightbulb"></i> Gợi ý nội dung ghi chú:
+                                        </h6>
+                                        <ul class="mb-0 small">
+                                            <li>Thời gian giao hàng: ...</li>
+                                            <li>Chính sách chiết khấu: ...</li>
+                                            <li>Số lượng đặt hàng tối thiểu: ...</li>
+                                            <li>Điều khoản thanh toán: ...</li>
+                                            <li>Đánh giá chất lượng: ...</li>
+                                            <li>Lịch sử hợp tác: ...</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                                    <a href="<%= supplier ? `/suppliers/${supplier.id}` : '/suppliers' %>"
+                                        class="btn btn-secondary">
+                                        <i class="bi bi-x-circle"></i> Hủy bỏ
+                                    </a>
+                                    <div>
+                                        <% if (supplier) { %>
+                                            <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal">
+                                                <i class="bi bi-trash"></i> Xóa nhà cung cấp
+                                            </button>
+                                            <% } %>
+                                                <button type="submit" class="btn btn-primary btn-lg">
+                                                    <i class="bi bi-check-circle"></i>
+                                                    <%= supplier ? 'Cập nhật thông tin' : 'Thêm nhà cung cấp' %>
+                                                </button>
+                                    </div>
+                                </div>
+
+                                <!-- Thông tin bổ sung -->
+                                <% if (!supplier) { %>
+                                    <hr>
+                                    <div class="alert alert-success mb-0">
+                                        <i class="bi bi-check-circle"></i>
+                                        <strong>Sau khi thêm:</strong> Bạn có thể gán nhà cung cấp này cho các nguyên
+                                        liệu
+                                        và tạo phiếu nhập hàng.
+                                    </div>
+                                    <% } %>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận xóa -->
+    <% if (supplier) { %>
+        <div class="modal fade" id="deleteModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">
+                            <i class="bi bi-exclamation-triangle"></i> Xác nhận xóa nhà cung cấp
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn xóa nhà cung cấp <strong>
+                                <%= supplier.name %>
+                            </strong>?</p>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Lưu ý:</strong>
+                            <ul class="mb-0">
+                                <li>Nếu NCC có nguyên liệu liên kết → Chuyển sang trạng thái "Ngừng hoạt động"</li>
+                                <li>Nếu không có liên kết → Xóa hoàn toàn khỏi hệ thống</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x"></i> Hủy
+                        </button>
+                        <form action="/suppliers/<%= supplier.id %>?_method=DELETE" method="POST"
+                            style="display: inline;">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Xác nhận xóa
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+            <script>
+                // Form validation
+                (function () {
+                    'use strict';
+                    var forms = document.querySelectorAll('.needs-validation');
+                    Array.prototype.slice.call(forms).forEach(function (form) {
+                        form.addEventListener('submit', function (event) {
+                            if (!form.checkValidity()) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                            }
+                            form.classList.add('was-validated');
+                        }, false);
+                    });
+                })();
+
+                // Auto-format phone number
+                const phoneInput = document.querySelector('input[name="phone"]');
+                if (phoneInput) {
+                    phoneInput.addEventListener('input', function (e) {
+                        // Remove non-digit characters
+                        let value = e.target.value.replace(/\D/g, '');
+                        // Limit to 11 digits
+                        if (value.length > 11) {
+                            value = value.substr(0, 11);
+                        }
+                        e.target.value = value;
+                    });
+                }
+
+                // Auto-format tax code
+                const taxInput = document.querySelector('input[name="tax_code"]');
+                if (taxInput) {
+                    taxInput.addEventListener('input', function (e) {
+                        let value = e.target.value.replace(/\D/g, '');
+                        if (value.length > 13) {
+                            value = value.substr(0, 13);
+                        }
+                        e.target.value = value;
+                    });
+                }
+            </script>

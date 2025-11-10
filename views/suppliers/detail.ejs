@@ -1,0 +1,233 @@
+<!-- ===================================== -->
+<!-- views/suppliers/detail.ejs -->
+<!-- ===================================== -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-building-fill"></i>
+            <%= title %>
+        </h1>
+        <div class="btn-toolbar">
+            <div class="btn-group me-2">
+                <a href="/suppliers/<%= supplier.id %>/edit" class="btn btn-sm btn-warning">
+                    <i class="bi bi-pencil"></i> Sửa
+                </a>
+                <a href="/suppliers" class="btn btn-sm btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thông tin NCC -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Thông tin nhà cung cấp</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th width="40%">Mã NCC:</th>
+                            <td><strong>
+                                    <%= supplier.supplier_code %>
+                                </strong></td>
+                        </tr>
+                        <tr>
+                            <th>Tên:</th>
+                            <td><strong>
+                                    <%= supplier.name %>
+                                </strong></td>
+                        </tr>
+                        <tr>
+                            <th>Người liên hệ:</th>
+                            <td>
+                                <%= supplier.contact_person || '-' %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Điện thoại:</th>
+                            <td>
+                                <%= supplier.phone || '-' %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>
+                                <%= supplier.email || '-' %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Địa chỉ:</th>
+                            <td>
+                                <%= supplier.address || '-' %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Khu vực:</th>
+                            <td>
+                                <%= supplier.region || '-' %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Mức ưu tiên:</th>
+                            <td>
+                                <% if (supplier.priority==='high' ) { %>
+                                    <span class="badge bg-danger">Cao</span>
+                                    <% } else if (supplier.priority==='medium' ) { %>
+                                        <span class="badge bg-warning">Trung bình</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">Thấp</span>
+                                            <% } %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Trạng thái:</th>
+                            <td>
+                                <% if (supplier.status==='active' ) { %>
+                                    <span class="badge bg-success">Hoạt động</span>
+                                    <% } else { %>
+                                        <span class="badge bg-secondary">Ngừng hoạt động</span>
+                                        <% } %>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Thông tin ngân hàng -->
+            <% if (supplier.tax_code || supplier.bank_account) { %>
+                <div class="card mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-bank"></i> Thông tin thanh toán</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Mã số thuế:</strong>
+                            <%= supplier.tax_code || '-' %>
+                        </p>
+                        <p><strong>Số TK:</strong>
+                            <%= supplier.bank_account || '-' %>
+                        </p>
+                        <p class="mb-0"><strong>Ngân hàng:</strong>
+                            <%= supplier.bank_name || '-' %>
+                        </p>
+                    </div>
+                </div>
+                <% } %>
+        </div>
+
+        <!-- Thống kê -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up"></i> Thống kê</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <h4 class="text-primary mb-0">
+                                    <%= stats.totalMaterials %>
+                                </h4>
+                                <small>Nguyên liệu</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <h4 class="text-success mb-0">
+                                    <%= stats.totalImportOrders %>
+                                </h4>
+                                <small>Phiếu nhập</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <h4 class="text-warning mb-0">
+                                    <%= (stats.totalImportValue / 1000000).toFixed(1) %>M
+                                </h4>
+                                <small>Tổng giá trị</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nguyên liệu -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-box"></i> Nguyên liệu cung cấp</h6>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    <% if (supplier.materials && supplier.materials.length> 0) { %>
+                        <ul class="list-group list-group-flush">
+                            <% supplier.materials.forEach(mat=> { %>
+                                <li class="list-group-item">
+                                    <a href="/materials/<%= mat.id %>">
+                                        <%= mat.name %>
+                                    </a>
+                                    <span class="float-end text-muted">
+                                        <%= mat.quantity %>
+                                            <%= mat.unit %>
+                                    </span>
+                                </li>
+                                <% }) %>
+                        </ul>
+                        <% } else { %>
+                            <p class="text-muted text-center">Chưa có nguyên liệu nào</p>
+                            <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phiếu nhập gần đây -->
+    <% if (supplier.importOrders && supplier.importOrders.length> 0) { %>
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-arrow-down-square"></i> Phiếu nhập gần đây</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Mã phiếu</th>
+                                <th>Ngày nhập</th>
+                                <th>Người lập</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% supplier.importOrders.forEach(order=> { %>
+                                <tr>
+                                    <td><a href="/imports/<%= order.id %>">
+                                            <%= order.order_code %>
+                                        </a></td>
+                                    <td>
+                                        <%= new Date(order.import_date).toLocaleDateString('vi-VN') %>
+                                    </td>
+                                    <td>
+                                        <%= order.employee.user.full_name %>
+                                    </td>
+                                    <td>
+                                        <%= Number(order.total_amount).toLocaleString('vi-VN') %> đ
+                                    </td>
+                                    <td>
+                                        <% if (order.status==='completed' ) { %>
+                                            <span class="badge bg-success">Hoàn thành</span>
+                                            <% } else if (order.status==='pending' ) { %>
+                                                <span class="badge bg-warning">Chờ duyệt</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-danger">Đã hủy</span>
+                                                    <% } %>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <% } %>

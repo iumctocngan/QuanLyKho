@@ -1,0 +1,169 @@
+<% layout('layouts/main') -%>
+    <!-- views/materials/list.ejs -->
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-box"></i>
+            <%= title %>
+        </h1>
+        <a href="/materials/create" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i> Thêm nguyên liệu
+        </a>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form action="/materials" method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Tìm kiếm tên, mã NL..."
+                        value="<%= filters.search || '' %>">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="category">
+                        <option value="">Tất cả danh mục</option>
+                        <% categories.forEach(cat=> { %>
+                            <option value="<%= cat.id %>" <%=filters.category==cat.id ? 'selected' : '' %>>
+                                <%= cat.name %>
+                            </option>
+                            <% }) %>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="available" <%=filters.status==='available' ? 'selected' : '' %>>Đủ hàng</option>
+                        <option value="low_stock" <%=filters.status==='low_stock' ? 'selected' : '' %>>Sắp hết</option>
+                        <option value="out_of_stock" <%=filters.status==='out_of_stock' ? 'selected' : '' %>>Hết hàng
+                        </option>
+                        <option value="expired" <%=filters.status==='expired' ? 'selected' : '' %>>Hết hạn</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Tìm
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a href="/materials" class="btn btn-secondary w-100">
+                        <i class="bi bi-arrow-clockwise"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã NL</th>
+                            <th>Tên nguyên liệu</th>
+                            <th>Danh mục</th>
+                            <th>Tồn kho</th>
+                            <th>Đơn giá</th>
+                            <th>Hạn SD</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (materials.length===0) { %>
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    Không tìm thấy nguyên liệu nào
+                                </td>
+                            </tr>
+                            <% } else { %>
+                                <% materials.forEach(mat=> { %>
+                                    <tr>
+                                        <td><strong>
+                                                <%= mat.material_code %>
+                                            </strong></td>
+                                        <td>
+                                            <a href="/materials/<%= mat.id %>">
+                                                <%= mat.name %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <%= mat.category ? mat.category.name : '-' %>
+                                        </td>
+                                        <td>
+                                            <strong class="<%= mat.quantity < mat.min_stock ? 'text-danger' : '' %>">
+                                                <%= mat.quantity %>
+                                                    <%= mat.unit %>
+                                            </strong>
+                                            <% if (mat.quantity < mat.min_stock) { %>
+                                                <i class="bi bi-exclamation-triangle text-warning"
+                                                    title="Dưới mức tồn tối thiểu"></i>
+                                                <% } %>
+                                        </td>
+                                        <td>
+                                            <%= Number(mat.price).toLocaleString('vi-VN') %> đ
+                                        </td>
+                                        <td>
+                                            <% if (mat.expiry_date) { const daysLeft=Math.ceil((new
+                                                Date(mat.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)); %>
+                                                <span
+                                                    class="<%= daysLeft < 30 && daysLeft > 0 ? 'text-warning' : (daysLeft <= 0 ? 'text-danger' : '') %>">
+                                                    <%= new Date(mat.expiry_date).toLocaleDateString('vi-VN') %>
+                                                </span>
+                                                <% } else { %>
+                                                    -
+                                                    <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (mat.status==='available' ) { %>
+                                                <span class="badge bg-success">Đủ hàng</span>
+                                                <% } else if (mat.status==='low_stock' ) { %>
+                                                    <span class="badge bg-warning">Sắp hết</span>
+                                                    <% } else if (mat.status==='out_of_stock' ) { %>
+                                                        <span class="badge bg-danger">Hết hàng</span>
+                                                        <% } else { %>
+                                                            <span class="badge bg-dark">Hết hạn</span>
+                                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="/materials/<%= mat.id %>" class="btn btn-outline-primary"
+                                                    title="Chi tiết">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a href="/materials/<%= mat.id %>/edit" class="btn btn-outline-warning"
+                                                    title="Sửa">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <% if (pagination.totalPages> 1) { %>
+                <nav>
+                    <ul class="pagination justify-content-center mt-3">
+                        <li class="page-item <%= pagination.page === 1 ? 'disabled' : '' %>">
+                            <a class="page-link" href="?page=<%= pagination.page - 1 %>">Trước</a>
+                        </li>
+                        <% for (let i=1; i <=pagination.totalPages; i++) { %>
+                            <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                                <a class="page-link" href="?page=<%= i %>">
+                                    <%= i %>
+                                </a>
+                            </li>
+                            <% } %>
+                                <li
+                                    class="page-item <%= pagination.page === pagination.totalPages ? 'disabled' : '' %>">
+                                    <a class="page-link" href="?page=<%= pagination.page + 1 %>">Sau</a>
+                                </li>
+                    </ul>
+                </nav>
+                <% } %>
+        </div>
+    </div>

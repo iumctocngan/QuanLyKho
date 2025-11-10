@@ -1,0 +1,344 @@
+<!-- views/exports/detail.ejs -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-file-earmark-text"></i>
+            <%= title %>
+        </h1>
+        <div class="btn-toolbar">
+            <div class="btn-group me-2">
+                <% if (exportOrder.status==='pending' ) { %>
+                    <a href="/exports/<%= exportOrder.id %>/edit" class="btn btn-sm btn-warning">
+                        <i class="bi bi-pencil"></i> Sửa
+                    </a>
+                    <button type="button" class="btn btn-sm btn-success" onclick="approveOrder()">
+                        <i class="bi bi-check-circle"></i> Duyệt phiếu
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="cancelOrder()">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </button>
+                    <% } %>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="window.print()">
+                            <i class="bi bi-printer"></i> In
+                        </button>
+            </div>
+            <a href="/exports" class="btn btn-sm btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thông tin phiếu xuất -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Thông tin phiếu xuất
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <th width="40%">Mã phiếu:</th>
+                            <td><strong class="fs-5">
+                                    <%= exportOrder.order_code %>
+                                </strong></td>
+                        </tr>
+                        <tr>
+                            <th>Ngày xuất:</th>
+                            <td>
+                                <%= new Date(exportOrder.export_date).toLocaleString('vi-VN', { day: '2-digit' ,
+                                    month: '2-digit' , year: 'numeric' , hour: '2-digit' , minute: '2-digit' }) %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Mục đích:</th>
+                            <td>
+                                <% if (exportOrder.purpose) { %>
+                                    <strong>
+                                        <%= exportOrder.purpose %>
+                                    </strong>
+                                    <% } else { %>
+                                        -
+                                        <% } %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Người nhận:</th>
+                            <td>
+                                <%= exportOrder.receiver || '-' %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Người lập phiếu:</th>
+                            <td>
+                                <a href="/employees/<%= exportOrder.employee.id %>">
+                                    <%= exportOrder.employee.user.full_name %>
+                                </a>
+                                <br>
+                                <small class="text-muted">
+                                    <%= exportOrder.employee.employee_code %>
+                                </small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Trạng thái:</th>
+                            <td>
+                                <% if (exportOrder.status==='completed' ) { %>
+                                    <span class="badge bg-success fs-6">
+                                        <i class="bi bi-check-circle"></i> Đã hoàn thành
+                                    </span>
+                                    <% } else if (exportOrder.status==='pending' ) { %>
+                                        <span class="badge bg-warning fs-6">
+                                            <i class="bi bi-hourglass-split"></i> Chờ duyệt
+                                        </span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger fs-6">
+                                                <i class="bi bi-x-circle"></i> Đã hủy
+                                            </span>
+                                            <% } %>
+                            </td>
+                        </tr>
+                        <% if (exportOrder.notes) { %>
+                            <tr>
+                                <th>Ghi chú:</th>
+                                <td>
+                                    <%= exportOrder.notes %>
+                                </td>
+                            </tr>
+                            <% } %>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Thông tin phê duyệt -->
+            <% if (exportOrder.status==='completed' && (exportOrder.approved_by || approver)) { %>
+                <div class="card mt-3">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0">
+                            <i class="bi bi-check-circle"></i> Thông tin phê duyệt
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1">
+                            <strong>Người duyệt:</strong>
+                            <%= approver ? approver.full_name : 'N/A' %>
+                        </p>
+                        <% if (exportOrder.approved_at) { %>
+                            <p class="mb-0">
+                                <strong>Thời gian:</strong>
+                                <%= new Date(exportOrder.approved_at).toLocaleString('vi-VN') %>
+                            </p>
+                            <% } %>
+                    </div>
+                </div>
+                <% } %>
+        </div>
+
+        <!-- Tổng tiền -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">TỔNG GIÁ TRỊ PHIẾU XUẤT</h6>
+                    <h1 class="display-4 text-info mb-0">
+                        <%= Number(exportOrder.total_amount).toLocaleString('vi-VN') %> đ
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-clock-history"></i> Lịch sử
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <i class="bi bi-circle-fill text-primary"></i>
+                            <div class="ms-3">
+                                <strong>Tạo phiếu</strong>
+                                <br>
+                                <small class="text-muted">
+                                    <%= new Date(exportOrder.created_at).toLocaleString('vi-VN') %>
+                                </small>
+                            </div>
+                        </div>
+                        <% if (exportOrder.status==='completed' ) { %>
+                            <div class="timeline-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <div class="ms-3">
+                                    <strong>Đã duyệt & xuất kho</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        <%= exportOrder.approved_at ? new
+                                            Date(exportOrder.approved_at).toLocaleString('vi-VN') : new
+                                            Date(exportOrder.updated_at).toLocaleString('vi-VN') %>
+                                    </small>
+                                </div>
+                            </div>
+                            <% } else if (exportOrder.status==='cancelled' ) { %>
+                                <div class="timeline-item">
+                                    <i class="bi bi-x-circle-fill text-danger"></i>
+                                    <div class="ms-3">
+                                        <strong>Đã hủy</strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            <%= new Date(exportOrder.updated_at).toLocaleString('vi-VN') %>
+                                        </small>
+                                    </div>
+                                </div>
+                                <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chi tiết nguyên liệu -->
+    <div class="card">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-list-ul"></i> Chi tiết nguyên liệu xuất
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="5%">STT</th>
+                            <th width="15%">Mã NL</th>
+                            <th width="30%">Tên nguyên liệu</th>
+                            <th width="10%">Đơn vị</th>
+                            <th width="12%">Số lượng</th>
+                            <th width="13%">Đơn giá</th>
+                            <th width="15%">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% let totalQty=0; %>
+                            <% exportOrder.details.forEach((detail, index)=> { %>
+                                <% totalQty +=parseFloat(detail.quantity); %>
+                                    <tr>
+                                        <td class="text-center">
+                                            <%= index + 1 %>
+                                        </td>
+                                        <td>
+                                            <strong>
+                                                <%= detail.material.material_code %>
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <a href="/materials/<%= detail.material.id %>">
+                                                <%= detail.material.name %>
+                                            </a>
+                                            <% if (detail.material.category) { %>
+                                                <br>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-tag"></i>
+                                                    <%= detail.material.category.name %>
+                                                </small>
+                                                <% } %>
+                                        </td>
+                                        <td class="text-center">
+                                            <%= detail.material.unit %>
+                                        </td>
+                                        <td class="text-end">
+                                            <strong>
+                                                <%= Number(detail.quantity).toLocaleString('vi-VN') %>
+                                            </strong>
+                                        </td>
+                                        <td class="text-end">
+                                            <%= Number(detail.price).toLocaleString('vi-VN') %> đ
+                                        </td>
+                                        <td class="text-end">
+                                            <strong>
+                                                <%= (Number(detail.quantity) *
+                                                    Number(detail.price)).toLocaleString('vi-VN') %> đ
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="4" class="text-end">TỔNG CỘNG:</th>
+                            <th class="text-end">
+                                <%= totalQty.toLocaleString('vi-VN') %>
+                            </th>
+                            <th></th>
+                            <th class="text-end text-info">
+                                <h5 class="mb-0">
+                                    <%= Number(exportOrder.total_amount).toLocaleString('vi-VN') %> đ
+                                </h5>
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item i {
+            position: absolute;
+            left: -28px;
+            top: 3px;
+        }
+
+        .timeline-item:not(:last-child):before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 15px;
+            height: calc(100% - 10px);
+            width: 2px;
+            background: #dee2e6;
+        }
+
+        @media print {
+
+            .btn-toolbar,
+            .card-header,
+            .timeline {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <script>
+        function approveOrder() {
+            if (confirm('Xác nhận duyệt phiếu xuất?\n\n⚠️ Cảnh báo:\n- Số lượng tồn kho sẽ bị TRỪ\n- Không thể chỉnh sửa sau khi duyệt\n- Kiểm tra kỹ trước khi duyệt!')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/exports/<%= exportOrder.id %>/approve';
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function cancelOrder() {
+            const reason = prompt('Nhập lý do hủy phiếu:');
+            if (reason && reason.trim()) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/exports/<%= exportOrder.id %>/cancel';
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>

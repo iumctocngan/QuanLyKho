@@ -1,0 +1,385 @@
+<!-- views/reports/alerts.ejs -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-exclamation-triangle"></i>
+            <%= title %>
+        </h1>
+        <div class="btn-toolbar">
+            <select class="form-select form-select-sm me-2" onchange="filterAlerts(this.value)">
+                <option value="all">Tất cả cảnh báo</option>
+                <option value="low_stock">Sắp hết tồn</option>
+                <option value="out_of_stock">Hết hàng</option>
+                <option value="expiring">Sắp hết hạn</option>
+                <option value="expired">Đã hết hạn</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Tổng quan cảnh báo -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <i class="bi bi-exclamation-circle text-warning fs-1"></i>
+                    <h2 class="mt-2 mb-0">
+                        <%= alertsSummary.lowStock %>
+                    </h2>
+                    <p class="text-muted mb-0">Sắp hết tồn</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body text-center">
+                    <i class="bi bi-x-circle text-danger fs-1"></i>
+                    <h2 class="mt-2 mb-0">
+                        <%= alertsSummary.outOfStock %>
+                    </h2>
+                    <p class="text-muted mb-0">Hết hàng</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-x text-warning fs-1"></i>
+                    <h2 class="mt-2 mb-0">
+                        <%= alertsSummary.expiring %>
+                    </h2>
+                    <p class="text-muted mb-0">Sắp hết hạn</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-dark">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-x-fill text-dark fs-1"></i>
+                    <h2 class="mt-2 mb-0">
+                        <%= alertsSummary.expired %>
+                    </h2>
+                    <p class="text-muted mb-0">Đã hết hạn</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CẢNH BÁO SẮP HẾT TỒN -->
+    <div class="card mb-3 alert-section" data-type="low_stock">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">
+                <i class="bi bi-exclamation-triangle"></i>
+                Nguyên liệu sắp hết tồn (<%= lowStockMaterials.length %>)
+            </h5>
+        </div>
+        <div class="card-body">
+            <% if (lowStockMaterials.length===0) { %>
+                <p class="text-center text-muted mb-0">
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                    <br>Tất cả nguyên liệu đều đủ tồn kho
+                </p>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Mã NL</th>
+                                    <th>Tên nguyên liệu</th>
+                                    <th>Tồn hiện tại</th>
+                                    <th>Mức tối thiểu</th>
+                                    <th>Thiếu</th>
+                                    <th>NCC</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% lowStockMaterials.forEach(material=> { %>
+                                    <tr>
+                                        <td><strong>
+                                                <%= material.material_code %>
+                                            </strong></td>
+                                        <td>
+                                            <a href="/materials/<%= material.id %>">
+                                                <%= material.name %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger fs-6">
+                                                <%= Number(material.quantity).toLocaleString('vi-VN') %>
+                                                    <%= material.unit %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <%= material.min_stock %>
+                                                <%= material.unit %>
+                                        </td>
+                                        <td>
+                                            <strong class="text-danger">
+                                                <%= (material.min_stock - material.quantity).toFixed(2) %>
+                                                    <%= material.unit %>
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <% if (material.supplier) { %>
+                                                <a href="/suppliers/<%= material.supplier.id %>">
+                                                    <%= material.supplier.name %>
+                                                </a>
+                                                <% } else { %>
+                                                    <span class="text-muted">Chưa có</span>
+                                                    <% } %>
+                                        </td>
+                                        <td>
+                                            <a href="/imports/create?material=<%= material.id %>"
+                                                class="btn btn-sm btn-primary">
+                                                <i class="bi bi-cart-plus"></i> Tạo phiếu nhập
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } %>
+        </div>
+    </div>
+
+    <!-- CẢNH BÁO HẾT HÀNG -->
+    <div class="card mb-3 alert-section" data-type="out_of_stock">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-x-circle"></i>
+                Nguyên liệu hết hàng (<%= outOfStockMaterials.length %>)
+            </h5>
+        </div>
+        <div class="card-body">
+            <% if (outOfStockMaterials.length===0) { %>
+                <p class="text-center text-muted mb-0">
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                    <br>Không có nguyên liệu nào hết hàng
+                </p>
+                <% } else { %>
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong>Khẩn cấp!</strong> Cần nhập hàng ngay để đáp ứng nhu cầu sản xuất.
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Mã NL</th>
+                                    <th>Tên nguyên liệu</th>
+                                    <th>Danh mục</th>
+                                    <th>Nhà cung cấp</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% outOfStockMaterials.forEach(material=> { %>
+                                    <tr>
+                                        <td><strong>
+                                                <%= material.material_code %>
+                                            </strong></td>
+                                        <td>
+                                            <a href="/materials/<%= material.id %>">
+                                                <%= material.name %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <%= material.category ? material.category.name : '-' %>
+                                        </td>
+                                        <td>
+                                            <% if (material.supplier) { %>
+                                                <%= material.supplier.name %>
+                                                    <% } else { %>
+                                                        <span class="text-muted">Chưa có</span>
+                                                        <% } %>
+                                        </td>
+                                        <td>
+                                            <a href="/imports/create?material=<%= material.id %>"
+                                                class="btn btn-sm btn-danger">
+                                                <i class="bi bi-arrow-down-circle"></i> Nhập khẩn cấp
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } %>
+        </div>
+    </div>
+
+    <!-- CẢNH BÁO SẮP HẾT HẠN -->
+    <div class="card mb-3 alert-section" data-type="expiring">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">
+                <i class="bi bi-calendar-x"></i>
+                Nguyên liệu sắp hết hạn (30 ngày) (<%= expiringMaterials.length %>)
+            </h5>
+        </div>
+        <div class="card-body">
+            <% if (expiringMaterials.length===0) { %>
+                <p class="text-center text-muted mb-0">
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                    <br>Không có nguyên liệu nào sắp hết hạn
+                </p>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Mã NL</th>
+                                    <th>Tên nguyên liệu</th>
+                                    <th>Hạn sử dụng</th>
+                                    <th>Còn lại</th>
+                                    <th>Tồn kho</th>
+                                    <th>Giá trị</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% expiringMaterials.forEach(material=> {
+                                    const daysLeft = Math.ceil((new Date(material.expiry_date) - new Date()) /
+                                    (1000*60*60*24));
+                                    const severity = daysLeft <= 7 ? 'danger' : (daysLeft <=15 ? 'warning' : 'info' );
+                                        %>
+                                        <tr>
+                                            <td><strong>
+                                                    <%= material.material_code %>
+                                                </strong></td>
+                                            <td>
+                                                <a href="/materials/<%= material.id %>">
+                                                    <%= material.name %>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="text-<%= severity %>">
+                                                    <%= new Date(material.expiry_date).toLocaleDateString('vi-VN') %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-<%= severity %>">
+                                                    Còn <%= daysLeft %> ngày
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <%= Number(material.quantity).toLocaleString('vi-VN') %>
+                                                    <%= material.unit %>
+                                            </td>
+                                            <td>
+                                                <%= (material.quantity * material.price).toLocaleString('vi-VN') %> đ
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } %>
+        </div>
+    </div>
+
+    <!-- CẢNH BÁO ĐÃ HẾT HẠN -->
+    <div class="card mb-3 alert-section" data-type="expired">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-calendar-x-fill"></i>
+                Nguyên liệu đã hết hạn (<%= expiredMaterials.length %>)
+            </h5>
+        </div>
+        <div class="card-body">
+            <% if (expiredMaterials.length===0) { %>
+                <p class="text-center text-muted mb-0">
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                    <br>Không có nguyên liệu nào hết hạn
+                </p>
+                <% } else { %>
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                        <strong>Cảnh báo!</strong> Cần xử lý hoặc thanh lý nguyên liệu hết hạn ngay.
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Mã NL</th>
+                                    <th>Tên nguyên liệu</th>
+                                    <th>Hạn sử dụng</th>
+                                    <th>Quá hạn</th>
+                                    <th>Tồn kho</th>
+                                    <th>Tổn thất</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% expiredMaterials.forEach(material=> {
+                                    const daysExpired = Math.abs(Math.ceil((new Date(material.expiry_date) - new Date())
+                                    /
+                                    (1000*60*60*24)));
+                                    %>
+                                    <tr class="table-danger">
+                                        <td><strong>
+                                                <%= material.material_code %>
+                                            </strong></td>
+                                        <td>
+                                            <a href="/materials/<%= material.id %>">
+                                                <%= material.name %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <%= new Date(material.expiry_date).toLocaleDateString('vi-VN') %>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger">
+                                                <%= daysExpired %> ngày trước
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <%= Number(material.quantity).toLocaleString('vi-VN') %>
+                                                <%= material.unit %>
+                                        </td>
+                                        <td>
+                                            <strong class="text-danger">
+                                                <%= (material.quantity * material.price).toLocaleString('vi-VN') %> đ
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="5" class="text-end">TỔNG TỔNTHẤT:</th>
+                                    <th>
+                                        <h5 class="text-danger mb-0">
+                                            <%= expiredMaterials.reduce((sum, m)=> sum + (m.quantity * m.price),
+                                                0).toLocaleString('vi-VN') %> đ
+                                        </h5>
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <% } %>
+        </div>
+    </div>
+
+    <script>
+        function filterAlerts(type) {
+            const sections = document.querySelectorAll('.alert-section');
+            sections.forEach(section => {
+                if (type === 'all' || section.dataset.type === type) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    <style>
+        @media print {
+
+            .btn-toolbar,
+            .border-bottom {
+                display: none !important;
+            }
+        }
+    </style>

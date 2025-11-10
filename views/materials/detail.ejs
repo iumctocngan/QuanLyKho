@@ -1,0 +1,179 @@
+<!-- ===================================== -->
+<!-- views/materials/detail.ejs -->
+<!-- ===================================== -->
+<% layout('layouts/main') -%>
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-box-seam"></i>
+      <%= title %>
+    </h1>
+    <div class="btn-toolbar">
+      <div class="btn-group me-2">
+        <a href="/materials/<%= material.id %>/edit" class="btn btn-sm btn-warning">
+          <i class="bi bi-pencil"></i> Sửa
+        </a>
+        <a href="/materials" class="btn btn-sm btn-secondary">
+          <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Thông tin cơ bản -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-info-circle"></i> Thông tin nguyên liệu</h5>
+        </div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <tr>
+              <th width="40%">Mã nguyên liệu:</th>
+              <td><strong>
+                  <%= material.material_code %>
+                </strong></td>
+            </tr>
+            <tr>
+              <th>Tên:</th>
+              <td><strong>
+                  <%= material.name %>
+                </strong></td>
+            </tr>
+            <tr>
+              <th>Danh mục:</th>
+              <td>
+                <%= material.category ? material.category.name : '-' %>
+              </td>
+            </tr>
+            <tr>
+              <th>Nhà cung cấp:</th>
+              <td>
+                <% if (material.supplier) { %>
+                  <a href="/suppliers/<%= material.supplier.id %>">
+                    <%= material.supplier.name %>
+                  </a>
+                  <% } else { %>
+                    -
+                    <% } %>
+              </td>
+            </tr>
+            <tr>
+              <th>Đơn vị:</th>
+              <td>
+                <%= material.unit %>
+              </td>
+            </tr>
+            <tr>
+              <th>Giá nhập TB:</th>
+              <td><strong>
+                  <%= Number(material.price).toLocaleString('vi-VN') %> đ
+                </strong></td>
+            </tr>
+            <tr>
+              <th>Hạn sử dụng:</th>
+              <td>
+                <% if (material.expiry_date) { const daysLeft=Math.ceil((new Date(material.expiry_date) - new Date()) /
+                  (1000 * 60 * 60 * 24)); %>
+                  <%= new Date(material.expiry_date).toLocaleDateString('vi-VN') %>
+                    <% if (daysLeft> 0 && daysLeft <= 30) { %>
+                        <span class="badge bg-warning">Còn <%= daysLeft %> ngày</span>
+                        <% } else if (daysLeft <=0) { %>
+                          <span class="badge bg-danger">Đã hết hạn</span>
+                          <% } %>
+                            <% } else { %>
+                              -
+                              <% } %>
+              </td>
+            </tr>
+            <tr>
+              <th>Trạng thái:</th>
+              <td>
+                <% if (material.status==='available' ) { %>
+                  <span class="badge bg-success">Đủ hàng</span>
+                  <% } else if (material.status==='low_stock' ) { %>
+                    <span class="badge bg-warning">Sắp hết</span>
+                    <% } else if (material.status==='out_of_stock' ) { %>
+                      <span class="badge bg-danger">Hết hàng</span>
+                      <% } else { %>
+                        <span class="badge bg-dark">Hết hạn</span>
+                        <% } %>
+              </td>
+            </tr>
+          </table>
+          <% if (material.description) { %>
+            <hr>
+            <p><strong>Mô tả:</strong><br>
+              <%= material.description %>
+            </p>
+            <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thông tin tồn kho -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="bi bi-archive"></i> Thông tin tồn kho</h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center mb-3">
+            <div class="col-4">
+              <div class="border rounded p-3 bg-primary-subtle">
+                <h4 class="text-primary mb-0">
+                  <%= material.quantity %>
+                </h4>
+                <small>Tồn hiện tại</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="border rounded p-3 bg-warning-subtle">
+                <h4 class="text-warning mb-0">
+                  <%= material.min_stock %>
+                </h4>
+                <small>Tồn tối thiểu</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="border rounded p-3 bg-info-subtle">
+                <h4 class="text-info mb-0">
+                  <%= material.max_stock || '-' %>
+                </h4>
+                <small>Tồn tối đa</small>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Progress bar tồn kho -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span>Mức tồn kho</span>
+              <strong>
+                <%= ((material.quantity / material.min_stock) * 100).toFixed(0) %>%
+              </strong>
+            </div>
+            <div class="progress" style="height: 20px;">
+              <% const percent=Math.min((material.quantity / material.min_stock) * 100, 100); let color='success' ; if
+                (percent < 50) color='danger' ; else if (percent < 100) color='warning' ; %>
+                <div class="progress-bar bg-<%= color %>" style="width: <%= percent %>%">
+                  <%= material.quantity %>
+                    <%= material.unit %>
+                </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Giá trị tồn kho -->
+          <div class="text-center">
+            <h6>Giá trị tồn kho</h6>
+            <h3 class="text-success mb-0">
+              <%= (material.quantity * material.price).toLocaleString('vi-VN') %> đ
+            </h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

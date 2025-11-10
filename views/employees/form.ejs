@@ -1,0 +1,350 @@
+<% layout('layouts/main') -%>
+    <!-- views/employees/form.ejs - FIXED -->
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-person-<%= employee ? 'gear' : 'plus' %>"></i>
+            <%= title %>
+        </h1>
+        <a href="<%= employee ? `/employees/${employee.id}` : '/employees' %>" class="btn btn-sm btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <form action="<%= employee ? `/employees/${employee.id}?_method=PUT` : '/employees' %>"
+                        method="POST" id="employeeForm">
+
+                        <!-- THÔNG TIN ĐĂNG NHẬP -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-shield-lock"></i> Thông tin đăng nhập
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tên đăng nhập <span
+                                                class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="username" id="username"
+                                            value="<%= user ? user.username : '' %>" <%=employee ? 'readonly' : '' %>
+                                        <%= employee ? '' : 'required' %>
+                                            minlength="3" maxlength="50">
+                                            <% if (employee) { %>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-info-circle"></i> Không thể thay đổi username
+                                                </small>
+                                                <% } else { %>
+                                                    <small class="text-muted">3-50 ký tự, không dấu, không khoảng
+                                                        trắng</small>
+                                                    <% } %>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">
+                                            Mật khẩu <span class="text-danger">*</span></label>
+                                        <input type="password" class="form-control" name="password" id="password"
+                                            <%=employee ? '' : 'required' %>
+                                        minlength="6">
+                                        <% if (employee) { %>
+                                            <small class="text-muted">
+                                                <i class="bi bi-info-circle"></i> Để trống nếu không đổi mật khẩu
+                                            </small>
+                                            <% } else { %>
+                                                <small class="text-muted">Tối thiểu 6 ký tự</small>
+                                                <% } %>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="full_name" id="full_name"
+                                            value="<%= user ? user.full_name : '' %>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" id="email"
+                                            value="<%= user ? (user.email || '') : '' %>"
+                                            placeholder="email@example.com">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Vai trò hệ thống <span
+                                            class="text-danger">*</span></label>
+                                    <select class="form-select" name="role" id="role" required>
+                                        <option value="staff" <%=(!user || user.role==='staff' ) ? 'selected' : '' %>>
+                                            👤 Nhân viên - Quyền cơ bản
+                                        </option>
+                                        <% if (!employee || (user && user.role==='admin' )) { %>
+                                            <option value="admin" <%=(user && user.role==='admin' ) ? 'selected' : '' %>
+                                                >
+                                                🔐 Admin - Toàn quyền hệ thống
+                                            </option>
+                                            <% } %>
+                                    </select>
+                                    <small class="text-muted">
+                                        <i class="bi bi-info-circle"></i>
+                                        Staff: Xem và tạo phiếu | Admin: Quản trị hệ thống
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- THÔNG TIN CÔNG VIỆC -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-briefcase"></i> Thông tin công việc
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Chức vụ <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="position" id="position"
+                                            value="<%= employee ? employee.position : '' %>"
+                                            placeholder="VD: Thủ kho, Kế toán, Nhân viên kho..." required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Phòng ban</label>
+                                        <input type="text" class="form-control" name="department" id="department"
+                                            value="<%= employee ? (employee.department || '') : '' %>"
+                                            placeholder="VD: Kho, Kế toán, Hành chính..." list="departmentList">
+                                        <datalist id="departmentList">
+                                            <option value="Kho">
+                                            <option value="Kế toán">
+                                            <option value="Hành chính">
+                                            <option value="Sản xuất">
+                                        </datalist>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Ngày vào làm</label>
+                                        <input type="date" class="form-control" name="hire_date" id="hire_date"
+                                            value="<%= employee && employee.hire_date ? new Date(employee.hire_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Lương cơ bản (VNĐ)</label>
+                                        <input type="number" class="form-control" name="salary" id="salaryInput"
+                                            value="<%= employee ? employee.salary : 10000000 %>" min="0" step="100000">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Hiển thị lương</label>
+                                        <input type="text" class="form-control" id="salaryDisplay" readonly
+                                            style="background-color: #e9ecef;">
+                                    </div>
+                                </div>
+
+                                <% if (employee) { %>
+                                    <div class="mb-3">
+                                        <label class="form-label">Trạng thái làm việc</label>
+                                        <select class="form-select" name="status" id="status">
+                                            <option value="active" <%=employee.status==='active' ? 'selected' : '' %>>
+                                                ✅ Đang làm việc
+                                            </option>
+                                            <option value="inactive" <%=employee.status==='inactive' ? 'selected' : ''
+                                                %>>
+                                                ⏸️ Tạm nghỉ (nghỉ thai sản, ốm dài ngày...)
+                                            </option>
+                                            <option value="resigned" <%=employee.status==='resigned' ? 'selected' : ''
+                                                %>>
+                                                ❌ Đã nghỉ việc
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <% } %>
+                            </div>
+                        </div>
+
+                        <!-- THÔNG TIN CÁ NHÂN -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-person"></i> Thông tin cá nhân
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Ngày sinh</label>
+                                        <input type="date" class="form-control" name="date_of_birth" id="date_of_birth"
+                                            value="<%= employee && employee.date_of_birth ? new Date(employee.date_of_birth).toISOString().split('T')[0] : '' %>"
+                                            max="<%= new Date(new Date().setFullYear(new Date().getFullYear() - 18)).toISOString().split('T')[0] %>">
+                                        <small class="text-muted">Phải từ 18 tuổi trở lên</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Số điện thoại</label>
+                                        <input type="tel" class="form-control" name="phone" id="phone"
+                                            value="<%= employee ? (employee.phone || '') : '' %>"
+                                            placeholder="0901234567" pattern="[0-9]{10,11}">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Địa chỉ</label>
+                                    <textarea class="form-control" name="address" id="address" rows="2"
+                                        placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"><%= employee ? (employee.address || '') : '' %></textarea>
+                                </div>
+
+                                <% if (employee) { %>
+                                    <div class="mb-3">
+                                        <label class="form-label">Ghi chú</label>
+                                        <textarea class="form-control" name="notes" id="notes" rows="3"
+                                            placeholder="Ghi chú thêm về nhân viên..."><%= employee.notes || '' %></textarea>
+                                    </div>
+                                    <% } %>
+                            </div>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                                    <a href="<%= employee ? `/employees/${employee.id}` : '/employees' %>"
+                                        class="btn btn-secondary">
+                                        <i class="bi bi-x-circle"></i> Hủy bỏ
+                                    </a>
+                                    <div>
+                                        <% if (employee) { %>
+                                            <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal">
+                                                <i class="bi bi-trash"></i> Xóa nhân viên
+                                            </button>
+                                            <% } %>
+                                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                                    <i class="bi bi-check-circle"></i>
+                                                    <%= employee ? 'Cập nhật thông tin' : 'Thêm nhân viên' %>
+                                                </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận xóa -->
+    <% if (employee) { %>
+        <div class="modal fade" id="deleteModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">
+                            <i class="bi bi-exclamation-triangle"></i> Xác nhận xóa nhân viên
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn xóa nhân viên <strong>
+                                <%= employee.user.full_name %>
+                            </strong>?</p>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Lưu ý:</strong>
+                            <ul class="mb-0">
+                                <li>Nếu nhân viên có phiếu nhập/xuất → Chuyển sang trạng thái "Đã nghỉ việc"</li>
+                                <li>Nếu không có dữ liệu liên quan → Xóa hoàn toàn khỏi hệ thống</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x"></i> Hủy
+                        </button>
+                        <form action="/employees/<%= employee.id %>?_method=DELETE" method="POST"
+                            style="display: inline;">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Xác nhận xóa
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+            <script>
+                // Format số tiền lương
+                const salaryInput = document.getElementById('salaryInput');
+                const salaryDisplay = document.getElementById('salaryDisplay');
+
+                function formatCurrency(value) {
+                    return new Intl.NumberFormat('vi-VN', {
+                        style: 'currency',
+                        currency: 'VND'
+                    }).format(value);
+                }
+
+                function updateSalaryDisplay() {
+                    const value = parseFloat(salaryInput.value) || 0;
+                    salaryDisplay.value = formatCurrency(value);
+                }
+
+                salaryInput.addEventListener('input', updateSalaryDisplay);
+                updateSalaryDisplay();
+
+                // Form submission handler với validation
+                document.getElementById('employeeForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    const submitBtn = document.getElementById('submitBtn');
+                    const isEdit = <%= employee ? 'true' : 'false' %>;
+
+                    // Validate required fields
+                    const username = document.getElementById('username').value.trim();
+                    const password = document.getElementById('password').value;
+                    const fullName = document.getElementById('full_name').value.trim();
+                    const position = document.getElementById('position').value.trim();
+
+                    // Validation
+                    if (!isEdit && !username) {
+                        alert('Vui lòng nhập tên đăng nhập!');
+                        document.getElementById('username').focus();
+                        return false;
+                    }
+
+                    if (!isEdit && !password) {
+                        alert('Vui lòng nhập mật khẩu!');
+                        document.getElementById('password').focus();
+                        return false;
+                    }
+
+                    if (!isEdit && password.length < 6) {
+                        alert('Mật khẩu phải có ít nhất 6 ký tự!');
+                        document.getElementById('password').focus();
+                        return false;
+                    }
+
+                    if (!fullName) {
+                        alert('Vui lòng nhập họ tên!');
+                        document.getElementById('full_name').focus();
+                        return false;
+                    }
+
+                    if (!position) {
+                        alert('Vui lòng nhập chức vụ!');
+                        document.getElementById('position').focus();
+                        return false;
+                    }
+
+                    // Disable submit button to prevent double submission
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...';
+
+                    // Submit form
+                    this.submit();
+                });
+
+                // Debug: Log form data before submit
+                console.log('Form initialized for:', <%= employee ? `'edit - ID ${employee.id}'` : "'create'" %>);
+            </script>

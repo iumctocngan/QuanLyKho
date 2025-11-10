@@ -1,0 +1,582 @@
+<!-- views/employees/detail.ejs - HOÀN CHỈNH -->
+<% layout('layouts/main') -%>
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-person-badge"></i>
+            <%= title %>
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+                <a href="/employees/<%= employee.id %>/edit" class="btn btn-sm btn-warning">
+                    <i class="bi bi-pencil"></i> Sửa thông tin
+                </a>
+                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal"
+                    data-bs-target="#addAttendanceModal">
+                    <i class="bi bi-calendar-check"></i> Chấm công
+                </button>
+                <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal"
+                    data-bs-target="#addRewardModal">
+                    <i class="bi bi-cash"></i> Thưởng/Phạt
+                </button>
+            </div>
+            <a href="/employees" class="btn btn-sm btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thông tin cơ bản -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> Thông tin cơ bản</h5>
+                </div>
+                <div class="card-body text-center">
+                    <!-- Avatar placeholder -->
+                    <div class="mb-3">
+                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center"
+                            style="width: 120px; height: 120px; font-size: 48px;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    </div>
+                    <h4 class="mb-1">
+                        <%= employee.user.full_name %>
+                    </h4>
+                    <p class="text-muted mb-2">@<%= employee.user.username %>
+                    </p>
+                    <% if (employee.user.role==='admin' ) { %>
+                        <span class="badge bg-danger mb-3">🔐 Admin</span>
+                        <% } else if (employee.user.role==='manager' ) { %>
+                            <span class="badge bg-primary mb-3">👨‍💼 Quản lý</span>
+                            <% } else { %>
+                                <span class="badge bg-secondary mb-3">👤 Nhân viên</span>
+                                <% } %>
+
+                                    <hr>
+
+                                    <table class="table table-sm text-start">
+                                        <tr>
+                                            <th width="45%"><i class="bi bi-hash"></i> Mã NV:</th>
+                                            <td><strong>
+                                                    <%= employee.employee_code %>
+                                                </strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-briefcase"></i> Chức vụ:</th>
+                                            <td>
+                                                <%= employee.position %>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-building"></i> Phòng ban:</th>
+                                            <td>
+                                                <%= employee.department || '-' %>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-envelope"></i> Email:</th>
+                                            <td>
+                                                <% if (employee.user.email) { %>
+                                                    <a href="mailto:<%= employee.user.email %>">
+                                                        <%= employee.user.email %>
+                                                    </a>
+                                                    <% } else { %>
+                                                        -
+                                                        <% } %>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-telephone"></i> SĐT:</th>
+                                            <td>
+                                                <% if (employee.phone) { %>
+                                                    <a href="tel:<%= employee.phone %>">
+                                                        <%= employee.phone %>
+                                                    </a>
+                                                    <% } else { %>
+                                                        -
+                                                        <% } %>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-cake"></i> Ngày sinh:</th>
+                                            <td>
+                                                <%= employee.date_of_birth ? new
+                                                    Date(employee.date_of_birth).toLocaleDateString('vi-VN') : '-' %>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-calendar-event"></i> Vào làm:</th>
+                                            <td>
+                                                <%= new Date(employee.hire_date).toLocaleDateString('vi-VN') %>
+                                                    <% const workingDays=Math.floor((new Date() - new
+                                                        Date(employee.hire_date)) / (1000 * 60 * 60 * 24)); const
+                                                        workingYears=Math.floor(workingDays / 365); const
+                                                        workingMonths=Math.floor((workingDays % 365) / 30); %>
+                                                        <br>
+                                                        <small class="text-muted">
+                                                            (<%= workingYears> 0 ? workingYears + ' năm ' : '' %><%=
+                                                                    workingMonths %> tháng)
+                                                        </small>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-cash"></i> Lương CB:</th>
+                                            <td>
+                                                <strong class="text-success">
+                                                    <%= Number(employee.salary).toLocaleString('vi-VN') %> đ
+                                                </strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><i class="bi bi-activity"></i> Trạng thái:</th>
+                                            <td>
+                                                <% if (employee.status==='active' ) { %>
+                                                    <span class="badge bg-success">✅ Đang làm</span>
+                                                    <% } else if (employee.status==='inactive' ) { %>
+                                                        <span class="badge bg-warning">⏸️ Tạm nghỉ</span>
+                                                        <% } else { %>
+                                                            <span class="badge bg-secondary">❌ Đã nghỉ</span>
+                                                            <% } %>
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <% if (employee.user.last_login) { %>
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock-history"></i> Đăng nhập lần cuối:
+                                            <%= new Date(employee.user.last_login).toLocaleString('vi-VN') %>
+                                        </small>
+                                        <% } %>
+                </div>
+            </div>
+
+            <!-- Địa chỉ -->
+            <% if (employee.address) { %>
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="bi bi-geo-alt"></i> Địa chỉ</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">
+                            <%= employee.address %>
+                        </p>
+                    </div>
+                </div>
+                <% } %>
+        </div>
+
+        <!-- Chấm công tháng này -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-check"></i> Chấm công tháng này
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% const stats={ present: 0, absent: 0, late: 0, leave: 0 }; if (attendanceStats &&
+                        attendanceStats.length> 0) {
+                        attendanceStats.forEach(s => {
+                        stats[s.status] = parseInt(s.count);
+                        });
+                        }
+                        const totalDays = stats.present + stats.absent + stats.late + stats.leave;
+                        %>
+
+                        <!-- Tổng quan -->
+                        <div class="text-center mb-4">
+                            <h2 class="display-4 text-success mb-0">
+                                <%= stats.present %>
+                            </h2>
+                            <p class="text-muted">ngày có mặt / <%= totalDays %> ngày đã chấm</p>
+                        </div>
+
+                        <!-- Chi tiết -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="bi bi-check-circle text-success"></i> Có mặt</span>
+                                <strong class="text-success">
+                                    <%= stats.present %> ngày
+                                </strong>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-success"
+                                    style="width: <%= totalDays > 0 ? (stats.present / totalDays * 100) : 0 %>%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="bi bi-clock text-warning"></i> Đi trễ</span>
+                                <strong class="text-warning">
+                                    <%= stats.late %> ngày
+                                </strong>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-warning"
+                                    style="width: <%= totalDays > 0 ? (stats.late / totalDays * 100) : 0 %>%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="bi bi-x-circle text-danger"></i> Vắng mặt</span>
+                                <strong class="text-danger">
+                                    <%= stats.absent %> ngày
+                                </strong>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-danger"
+                                    style="width: <%= totalDays > 0 ? (stats.absent / totalDays * 100) : 0 %>%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="bi bi-calendar-x text-info"></i> Nghỉ phép</span>
+                                <strong class="text-info">
+                                    <%= stats.leave %> ngày
+                                </strong>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-info"
+                                    style="width: <%= totalDays > 0 ? (stats.leave / totalDays * 100) : 0 %>%"></div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Đánh giá -->
+                        <div class="text-center">
+                            <% let rating='Xuất sắc' ; let ratingClass='success' ; const attendanceRate=totalDays> 0 ?
+                                (stats.present / totalDays * 100) : 0;
+                                if (attendanceRate >= 95) {
+                                rating = 'Xuất sắc 🌟';
+                                ratingClass = 'success';
+                                } else if (attendanceRate >= 85) {
+                                rating = 'Tốt 👍';
+                                ratingClass = 'primary';
+                                } else if (attendanceRate >= 75) {
+                                rating = 'Khá 👌';
+                                ratingClass = 'info';
+                                } else if (attendanceRate >= 60) {
+                                rating = 'Trung bình ⚠️';
+                                ratingClass = 'warning';
+                                } else {
+                                rating = 'Cần cải thiện ⚠️';
+                                ratingClass = 'danger';
+                                }
+                                %>
+                                <h6>Đánh giá: <span class="badge bg-<%= ratingClass %>">
+                                        <%= rating %>
+                                    </span></h6>
+                                <small class="text-muted">Tỷ lệ có mặt: <%= attendanceRate.toFixed(1) %>%</small>
+                        </div>
+                </div>
+            </div>
+
+            <!-- Lịch sử chấm công gần đây -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> Lịch sử chấm công gần đây</h6>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    <% if (employee.attendances && employee.attendances.length> 0) { %>
+                        <% employee.attendances.forEach(att=> { %>
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                                <div>
+                                    <strong>
+                                        <%= new Date(att.date).toLocaleDateString('vi-VN', { weekday: 'short' ,
+                                            day: '2-digit' , month: '2-digit' }) %>
+                                    </strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="bi bi-box-arrow-in-right"></i>
+                                        <%= att.check_in || '--:--' %>
+                                            <i class="bi bi-box-arrow-right ms-2"></i>
+                                            <%= att.check_out || '--:--' %>
+                                    </small>
+                                </div>
+                                <div>
+                                    <% if (att.status==='present' ) { %>
+                                        <span class="badge bg-success">Có mặt</span>
+                                        <% } else if (att.status==='absent' ) { %>
+                                            <span class="badge bg-danger">Vắng</span>
+                                            <% } else if (att.status==='late' ) { %>
+                                                <span class="badge bg-warning">Trễ</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-info">Nghỉ phép</span>
+                                                    <% } %>
+                                </div>
+                            </div>
+                            <% }) %>
+                                <div class="text-center">
+                                    <a href="/employees/attendance/list?employee_id=<%= employee.id %>"
+                                        class="btn btn-sm btn-outline-primary">
+                                        Xem tất cả <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                                <% } else { %>
+                                    <p class="text-muted text-center mb-0">Chưa có dữ liệu chấm công</p>
+                                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thưởng phạt & Thống kê -->
+        <div class="col-md-4 mb-4">
+            <!-- Thưởng phạt -->
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Thưởng - Phạt</h5>
+                </div>
+                <div class="card-body">
+                    <% let totalReward=0; let totalPenalty=0; if (rewardPenaltyStats && rewardPenaltyStats.length> 0) {
+                        rewardPenaltyStats.forEach(s => {
+                        if (s.type === 'reward') totalReward = parseFloat(s.total);
+                        if (s.type === 'penalty') totalPenalty = parseFloat(s.total);
+                        });
+                        }
+                        const netAmount = totalReward - totalPenalty;
+                        %>
+
+                        <div class="row text-center mb-3">
+                            <div class="col-6">
+                                <div class="p-3 border rounded" style="background-color: #d1f2eb;">
+                                    <h6 class="text-success mb-1">
+                                        <i class="bi bi-arrow-up-circle"></i> Thưởng
+                                    </h6>
+                                    <h4 class="text-success mb-0">
+                                        +<%= totalReward.toLocaleString('vi-VN') %>
+                                    </h4>
+                                    <small class="text-muted">VNĐ</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 border rounded" style="background-color: #f8d7da;">
+                                    <h6 class="text-danger mb-1">
+                                        <i class="bi bi-arrow-down-circle"></i> Phạt
+                                    </h6>
+                                    <h4 class="text-danger mb-0">
+                                        -<%= totalPenalty.toLocaleString('vi-VN') %>
+                                    </h4>
+                                    <small class="text-muted">VNĐ</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="text-center">
+                            <h6 class="text-muted mb-2">Tổng cộng</h6>
+                            <h2 class="<%= netAmount >= 0 ? 'text-success' : 'text-danger' %> mb-0">
+                                <%= netAmount>= 0 ? '+' : '' %><%= netAmount.toLocaleString('vi-VN') %> đ
+                            </h2>
+                        </div>
+
+                        <hr>
+
+                        <!-- Tính lương thực nhận -->
+                        <div class="alert alert-info mb-0">
+                            <h6 class="mb-2"><i class="bi bi-calculator"></i> Lương tháng này</h6>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Lương cơ bản:</span>
+                                <strong>
+                                    <%= Number(employee.salary).toLocaleString('vi-VN') %> đ
+                                </strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Thưởng/Phạt:</span>
+                                <strong class="<%= netAmount >= 0 ? 'text-success' : 'text-danger' %>">
+                                    <%= netAmount>= 0 ? '+' : '' %><%= netAmount.toLocaleString('vi-VN') %> đ
+                                </strong>
+                            </div>
+                            <hr class="my-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>Tạm tính:</strong>
+                                <h5 class="text-primary mb-0">
+                                    <%= (Number(employee.salary) + netAmount).toLocaleString('vi-VN') %> đ
+                                </h5>
+                            </div>
+                        </div>
+                </div>
+            </div>
+
+            <!-- Lịch sử thưởng phạt -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-list-ul"></i> Lịch sử thưởng phạt</h6>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    <% if (employee.rewardsPenalties && employee.rewardsPenalties.length> 0) { %>
+                        <% employee.rewardsPenalties.forEach(rp=> { %>
+                            <div class="mb-3 pb-2 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <div>
+                                        <% if (rp.type==='reward' ) { %>
+                                            <span class="badge bg-success mb-1">Thưởng</span>
+                                            <% } else { %>
+                                                <span class="badge bg-danger mb-1">Phạt</span>
+                                                <% } %>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <%= new Date(rp.date).toLocaleDateString('vi-VN') %>
+                                                    </small>
+                                    </div>
+                                    <strong class="<%= rp.type === 'reward' ? 'text-success' : 'text-danger' %>">
+                                        <%= rp.type==='reward' ? '+' : '-' %>
+                                            <%= Number(rp.amount).toLocaleString('vi-VN') %> đ
+                                    </strong>
+                                </div>
+                                <small>
+                                    <%= rp.reason %>
+                                </small>
+                            </div>
+                            <% }) %>
+                                <div class="text-center">
+                                    <a href="/employees/rewards-penalties/list?employee_id=<%= employee.id %>"
+                                        class="btn btn-sm btn-outline-warning">
+                                        Xem tất cả <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                                <% } else { %>
+                                    <p class="text-muted text-center mb-0">Chưa có thưởng phạt</p>
+                                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ghi chú -->
+    <% if (employee.notes) { %>
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="bi bi-sticky"></i> Ghi chú</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0" style="white-space: pre-line;">
+                            <%= employee.notes %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+            <!-- Modal Chấm công nhanh -->
+            <div class="modal fade" id="addAttendanceModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form action="/employees/attendance" method="POST">
+                            <div class="modal-header bg-success text-white">
+                                <h5 class="modal-title">
+                                    <i class="bi bi-calendar-check"></i> Chấm công cho <%= employee.user.full_name %>
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="employee_id" value="<%= employee.id %>">
+
+                                <div class="mb-3">
+                                    <label class="form-label">Ngày <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" name="date"
+                                        value="<%= new Date().toISOString().split('T')[0] %>" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Trạng thái <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-lg" name="status" required>
+                                        <option value="present" selected>✅ Có mặt</option>
+                                        <option value="late">⏰ Đi trễ</option>
+                                        <option value="absent">❌ Vắng mặt</option>
+                                        <option value="leave">📅 Nghỉ phép</option>
+                                    </select>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Giờ vào</label>
+                                        <input type="time" class="form-control" name="check_in" value="08:00">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Giờ ra</label>
+                                        <input type="time" class="form-control" name="check_out" value="17:00">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Ghi chú</label>
+                                    <textarea class="form-control" name="notes" rows="2"
+                                        placeholder="Ghi chú thêm về ca làm việc..."></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-x"></i> Hủy
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle"></i> Lưu chấm công
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Thêm thưởng/phạt -->
+            <div class="modal fade" id="addRewardModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form action="/employees/rewards-penalties" method="POST">
+                            <div class="modal-header bg-warning">
+                                <h5 class="modal-title">
+                                    <i class="bi bi-cash-coin"></i> Thưởng/Phạt cho <%= employee.user.full_name %>
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="employee_id" value="<%= employee.id %>">
+
+                                <div class="mb-3">
+                                    <label class="form-label">Loại <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-lg" name="type" required>
+                                        <option value="reward">🎁 Thưởng</option>
+                                        <option value="penalty">⚠️ Phạt</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Số tiền (VNĐ) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control form-control-lg" name="amount" min="0"
+                                        step="10000" required placeholder="500000">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Ngày <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" name="date"
+                                        value="<%= new Date().toISOString().split('T')[0] %>" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Lý do <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" name="reason" rows="3" required
+                                        placeholder="VD: Hoàn thành xuất sắc nhiệm vụ, Vi phạm nội quy..."></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-x"></i> Hủy
+                                </button>
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="bi bi-check-circle"></i> Lưu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>

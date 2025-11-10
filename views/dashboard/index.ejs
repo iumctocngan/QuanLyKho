@@ -1,0 +1,179 @@
+<!-- views/dashboard.ejs -->
+<% layout('layouts/main') -%>
+
+    <!-- Phần content của dashboard -->
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Tổng nguyên liệu</h6>
+                            <h2 class="mb-0">
+                                <%= stats.totalMaterials || 0 %>
+                            </h2>
+                        </div>
+                        <i class="bi bi-box fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Sắp hết tồn</h6>
+                            <h2 class="mb-0">
+                                <%= stats.lowStockMaterials || 0 %>
+                            </h2>
+                        </div>
+                        <i class="bi bi-exclamation-triangle fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Nhà cung cấp</h6>
+                            <h2 class="mb-0">
+                                <%= stats.totalSuppliers || 0 %>
+                            </h2>
+                        </div>
+                        <i class="bi bi-building fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Nhân viên</h6>
+                            <h2 class="mb-0">
+                                <%= stats.totalEmployees || 0 %>
+                            </h2>
+                        </div>
+                        <i class="bi bi-people fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Nguyên liệu sắp hết hạn -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-x"></i> Nguyên liệu sắp hết hạn (30 ngày)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (expiringMaterials && expiringMaterials.length> 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Tên nguyên liệu</th>
+                                        <th>Hạn sử dụng</th>
+                                        <th>Số lượng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% expiringMaterials.forEach(material=> { %>
+                                        <tr>
+                                            <td>
+                                                <a href="/materials/<%= material.id %>">
+                                                    <%= material.name %>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-warning">
+                                                    <%= new Date(material.expiry_date).toLocaleDateString('vi-VN') %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <%= material.quantity %>
+                                                    <%= material.unit %>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <% } else { %>
+                            <p class="text-muted text-center py-3">Không có nguyên liệu nào sắp hết hạn</p>
+                            <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nguyên liệu sắp hết tồn kho -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-circle"></i> Nguyên liệu sắp hết tồn
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (lowStockItems && lowStockItems.length> 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Tên nguyên liệu</th>
+                                        <th>Tồn kho</th>
+                                        <th>Mức tối thiểu</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% lowStockItems.forEach(material=> { %>
+                                        <tr>
+                                            <td>
+                                                <a href="/materials/<%= material.id %>">
+                                                    <%= material.name %>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-danger">
+                                                    <%= material.quantity %>
+                                                        <%= material.unit %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <%= material.min_stock %>
+                                                    <%= material.unit %>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center mt-2">
+                            <a href="/reports/alerts" class="btn btn-sm btn-danger">
+                                Xem tất cả cảnh báo
+                            </a>
+                        </div>
+                        <% } else { %>
+                            <p class="text-muted text-center py-3">Tất cả nguyên liệu đều đủ tồn kho</p>
+                            <% } %>
+                </div>
+            </div>
+        </div>
+    </div>

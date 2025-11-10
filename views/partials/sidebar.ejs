@@ -1,0 +1,105 @@
+<!-- ===== views/partials/sidebar.ejs ===== -->
+<div class="position-sticky pt-3">
+    <ul class="nav flex-column">
+
+        <!-- Dashboard -->
+        <li class="nav-item">
+            <a class="nav-link" href="/dashboard">
+                <i class="bi bi-speedometer2"></i>
+                Dashboard
+            </a>
+        </li>
+
+        <!-- Quản lý Nhân viên - chỉ admin và manager -->
+        <% if (user && (user.role==='admin' || user.role==='manager' )) { %>
+            <li class="nav-item">
+                <a class="nav-link" href="/employees">
+                    <i class="bi bi-people"></i>
+                    Nhân viên
+                </a>
+            </li>
+            <% } %>
+
+                <!-- Quản lý Nhà cung cấp -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/suppliers">
+                        <i class="bi bi-building"></i>
+                        Nhà cung cấp
+                    </a>
+                </li>
+
+                <!-- Quản lý Nguyên liệu -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/materials">
+                        <i class="bi bi-box"></i>
+                        Nguyên liệu
+                    </a>
+                </li>
+
+                <!-- Phiếu nhập -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/imports">
+                        <i class="bi bi-arrow-down-square"></i>
+                        Phiếu nhập
+                    </a>
+                </li>
+
+                <!-- Phiếu xuất -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/exports">
+                        <i class="bi bi-arrow-up-square"></i>
+                        Phiếu xuất
+                    </a>
+                </li>
+
+                <li>
+                    <hr class="my-3">
+                </li>
+
+                <!-- Báo cáo thống kê -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/reports/inventory">
+                        <i class="bi bi-graph-up"></i>
+                        Tồn kho
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/reports/alerts">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Cảnh báo
+                        <% // Hiển thị số lượng cảnh báo nếu có %>
+                    </a>
+                </li>
+
+                <% if (user && (user.role==='admin' || user.role==='manager' )) { %>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/reports/purchase">
+                            <i class="bi bi-clipboard-data"></i>
+                            Báo cáo thu mua
+                        </a>
+                    </li>
+                    <% } %>
+
+    </ul>
+
+    <% if (user && user.role==='admin' ) { %>
+        <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+            <span>Quản trị</span>
+        </h6>
+        <ul class="nav flex-column mb-2">
+            <li class="nav-item">
+                <a class="nav-link" href="/users">
+                    <i class="bi bi-person-gear"></i>
+                    Người dùng
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/settings">
+                    <i class="bi bi-gear"></i>
+                    Cài đặt hệ thống
+                </a>
+            </li>
+        </ul>
+        <% } %>
+</div>

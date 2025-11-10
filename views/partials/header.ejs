@@ -1,0 +1,50 @@
+<!-- ===== views/partials/header.ejs ===== -->
+<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" href="/dashboard">
+        <i class="bi bi-box-seam"></i>
+        <%= appName %>
+    </a>
+
+    <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse"
+        data-bs-target="#sidebarMenu">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="navbar-nav">
+        <div class="nav-item text-nowrap">
+            <div class="dropdown">
+                <a class="nav-link px-3 dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i>
+                    <%= user ? user.full_name : 'User' %>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <span class="dropdown-item-text">
+                            <small class="text-muted">
+                                Vai trò:
+                                <% if (user && user.role==='admin' ) { %>
+                                    <span class="badge bg-danger">Admin</span>
+                                    <% } else if (user && user.role==='manager' ) { %>
+                                        <span class="badge bg-primary">Quản lý</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">Nhân viên</span>
+                                            <% } %>
+                            </small>
+                        </span>
+                    </li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item" href="/profile"><i class="bi bi-person"></i> Hồ sơ</a></li>
+                    <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear"></i> Cài đặt</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item text-danger" href="/auth/logout">
+                            <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                        </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>
