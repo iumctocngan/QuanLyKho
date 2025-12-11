@@ -2,7 +2,7 @@
  * Report Controller - Báo cáo và thống kê
  * Bao gồm: Báo cáo tồn kho, cảnh báo, thu mua, doanh số
  */
-
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 const db = require('../models');
 const { Op } = require('sequelize');
 
@@ -157,12 +157,6 @@ exports.alertsReport = async (req, res) => {
   }
 };
 
-/**
- * Báo cáo thu mua (nhập xuất)
- */
-/**
- * Báo cáo thu mua (nhập xuất)
- */
 exports.purchaseReport = async (req, res) => {
   try {
     const { 
@@ -314,4 +308,80 @@ exports.purchaseReport = async (req, res) => {
     req.flash('error_msg', `Không thể tải báo cáo thu mua: ${error.message}`);
     res.redirect('/dashboard');
   }
+};
+
+/**
+ * ✅ AI Purchase Plan Generator - FIXED VERSION
+ */
+exports.getAiPurchasePlan = async (req, res) => {
+    try {
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({ 
+                error: "Chưa cấu hình GEMINI_API_KEY trong file .env" 
+            });
+        }
+
+        // 1. Lấy dữ liệu nguyên liệu sắp hết hàng từ DB
+        const lowStockMaterials = await db.Material.findAll({
+            where: {
+                quantity: { 
+                    [Op.lte]: db.sequelize.col('min_stock') 
+                }
+            },
+            include: [{ 
+                model: db.Supplier, 
+                as: 'supplier'
+            }]
+        });
+
+        if (lowStockMaterials.length === 0) {
+            return res.json({ 
+                message: "🎉 Kho hàng đang ổn định! Không có nguyên liệu nào dưới mức tối thiểu." 
+            });
+        }
+
+        // 2. Chuẩn bị dữ liệu context cho AI
+        const contextData = {
+            lowStockItems: lowStockMaterials.map(m => ({
+                name: m.name,
+                current: m.quantity,
+                minRequired: m.min_stock,
+                unit: m.unit,
+                price: m.price,
+                supplier: m.supplier ? m.supplier.name : "Chưa xác định"
+            }))
+        };
+
+        // 3. Gọi Gemini API
+        const genAI = new GoogleGenerativeAI(apiKey);
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+
+        const prompt = `
+Vai trò: Bạn là Chuyên gia Quản lý Chuỗi cung ứng cho kho Sữa Hạt cao cấp.
+Nhiệm vụ: Phân tích danh sách hàng tồn kho thấp dưới đây và tạo kế hoạch nhập hàng chiến lược.
+
+Dữ liệu:
+${JSON.stringify(contextData, null, 2)}
+
+Yêu cầu:
+1. Đề xuất số lượng cần đặt (mục tiêu đạt 2x mức minRequired để an toàn).
+2. Ước tính tổng chi phí cho lần nhập này.
+3. Trình bày kết quả dưới dạng Markdown tiếng Việt.
+4. Bắt buộc có một bảng (Table) chi tiết gồm các cột: Tên nguyên liệu, Tồn hiện tại, Số lượng cần đặt, Đơn giá, Thành tiền, Nhà cung cấp.
+5. Viết một đoạn văn ngắn tóm tắt chiến lược nhập hàng ở cuối.
+        `;
+
+        const result = await model.generateContent(prompt);
+        const aiText = result.response.text();
+
+        // Trả về kết quả JSON để frontend hiển thị
+        res.json({ success: true, plan: aiText });
+
+    } catch (error) {
+        console.error("⚠️ AI Error:", error);
+        res.status(500).json({ 
+            error: "Lỗi khi tạo báo cáo AI: " + error.message 
+        });
+    }
 };

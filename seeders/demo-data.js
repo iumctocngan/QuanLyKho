@@ -77,6 +77,103 @@ async function seedDatabase() {
       description: 'Các nguyên liệu khác'
     });
 
+    // 3. Tạo Suppliers
+    console.log('🏢 Đang tạo Suppliers...');
+    
+    const supplier1 = await db.Supplier.create({
+      supplier_code: 'NCC0001',
+      name: 'Công ty Hạt Việt',
+      contact_person: 'Nguyễn Văn A',
+      phone: '0241234567',
+      email: 'hatviet@example.com',
+      address: 'Hà Nội',
+      region: 'Miền Bắc',
+      priority: 'high',
+      tax_code: '0123456789',
+      status: 'active'
+    });
+
+    const supplier2 = await db.Supplier.create({
+      supplier_code: 'NCC0002',
+      name: 'Công ty Đường Sạch',
+      contact_person: 'Trần Thị B',
+      phone: '0241234568',
+      email: 'duongsach@example.com',
+      address: 'TP.HCM',
+      region: 'Miền Nam',
+      priority: 'medium',
+      tax_code: '0123456790',
+      status: 'active'
+    });
+
+    // 4. Tạo Materials
+    console.log('📦 Đang tạo Materials...');
+    
+    await db.Material.create({
+      material_code: 'NL0001',
+      name: 'Hạt điều',
+      category_id: catHat.id,
+      supplier_id: supplier1.id,
+      unit: 'kg',
+      price: 200000,
+      quantity: 50,
+      min_stock: 10,
+      expiry_date: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000), // 180 ngày
+      status: 'available'
+    });
+
+    await db.Material.create({
+      material_code: 'NL0002',
+      name: 'Hạt hạnh nhân',
+      category_id: catHat.id,
+      supplier_id: supplier1.id,
+      unit: 'kg',
+      price: 250000,
+      quantity: 30,
+      min_stock: 10,
+      expiry_date: new Date(Date.now() + 150 * 24 * 60 * 60 * 1000),
+      status: 'available'
+    });
+
+    await db.Material.create({
+      material_code: 'NL0003',
+      name: 'Hạt óc chó',
+      category_id: catHat.id,
+      supplier_id: supplier1.id,
+      unit: 'kg',
+      price: 300000,
+      quantity: 15, // Sắp hết tồn
+      min_stock: 10,
+      expiry_date: new Date(Date.now() + 120 * 24 * 60 * 60 * 1000),
+      status: 'low_stock'
+    });
+
+    await db.Material.create({
+      material_code: 'NL0004',
+      name: 'Đường mía',
+      category_id: catDuong.id,
+      supplier_id: supplier2.id,
+      unit: 'kg',
+      price: 20000,
+      quantity: 30,
+      min_stock: 20,
+      expiry_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+      status: 'available'
+    });
+
+    await db.Material.create({
+      material_code: 'NL0005',
+      name: 'Vani tự nhiên',
+      category_id: catHuongLieu.id,
+      supplier_id: supplier2.id,
+      unit: 'chai',
+      price: 150000,
+      quantity: 15,
+      min_stock: 25,
+      expiry_date: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000), // Sắp hết hạn
+      status: 'available'
+    });
+
     console.log('\n🎉 Tạo dữ liệu demo thành công!');
     console.log('\n📝 Thông tin đăng nhập:');
     console.log('   Admin:   username: admin   | password: admin123');

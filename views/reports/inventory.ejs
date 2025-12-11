@@ -6,11 +6,6 @@
             <i class="bi bi-graph-up"></i>
             <%= title %>
         </h1>
-        <div class="btn-toolbar">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="window.print()">
-                <i class="bi bi-printer"></i> In báo cáo
-            </button>
-        </div>
     </div>
 
     <!-- Tổng quan -->
@@ -174,9 +169,7 @@
                                             <%= material.category ? material.category.name : '-' %>
                                         </td>
                                         <td>
-                                            <strong
-                                                class="<%= material.quantity < material.min_stock ? 'text-danger' : '' %>">
-                                                <%= Number(material.quantity).toLocaleString('vi-VN') %>
+                                            <strong> <%=Number(material.quantity).toLocaleString('vi-VN') %>
                                                     <%= material.unit %>
                                             </strong>
                                             <br>

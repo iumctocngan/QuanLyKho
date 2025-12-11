@@ -91,14 +91,10 @@
                                             <%= mat.category ? mat.category.name : '-' %>
                                         </td>
                                         <td>
-                                            <strong class="<%= mat.quantity < mat.min_stock ? 'text-danger' : '' %>">
+                                            <strong>
                                                 <%= mat.quantity %>
                                                     <%= mat.unit %>
                                             </strong>
-                                            <% if (mat.quantity < mat.min_stock) { %>
-                                                <i class="bi bi-exclamation-triangle text-warning"
-                                                    title="Dưới mức tồn tối thiểu"></i>
-                                                <% } %>
                                         </td>
                                         <td>
                                             <%= Number(mat.price).toLocaleString('vi-VN') %> đ
